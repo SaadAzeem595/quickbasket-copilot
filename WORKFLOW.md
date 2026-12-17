@@ -1,8 +1,22 @@
 # QuickBasket workflow and evidence
 
-**Next decision** — Review the [Feature 1 plan](specs/01-store-tools/plan.md) and [tasks](specs/01-store-tools/tasks.md) before writing tests.
+## Documentation and verification review, 2026-12-17
 
-## Clean rebuild, 2026-12-17
+The user approved the README and workflow update on `docs/readme` and requested verification in spec order. The five features are present locally. Earlier rebuild checkpoints below describe previous states.
+
+| Spec | Checks repeated in order | Remaining verification |
+| --- | --- | --- |
+| 01 | All 27 store tests passed, covering lookup, masking, search, refund rules and ticket validation. | Confirm setup and store behavior independently. |
+| 02 | L1a, L4a and L7a passed for JSONL output, privacy and counters. | Repeat chat, memory, thread IDs, tool events, staff decisions and log tail checks. |
+| 03 | G1a and G2a passed for length boundaries and all 21 blocked phrases. | Repeat G3-G12 including approval and limits. Run live evaluations and record scores. |
+| 04 | Five R20-R23 checks passed for order references and triage rules. | Repeat R19 structured model output and case scoring and measure live category accuracy. |
+| 05 | S8a passed for triggers, commands and absence of secret references. | Verify hosted push and pull request runs. No remote is configured. |
+
+**Scope of the 38 passes.** The sandbox could not launch the uv Python 3.12 interpreter. Python 3.13.9 lacked LangChain. A temporary harness loaded only the original store_today function from config with dotenv loading disabled. It ran the store suite and extracted the listed standalone test functions without model imports. No project tests or application files were modified. These checks exclude model integration and do not establish a new full-suite count.
+
+**Next verification step.** Run `uv run pytest tests` in the configured project environment, then check live chat and evaluations. Keep independent sign-off, authorship, PRs and hosted results open until confirmed.
+
+## Historical clean rebuild, 2026-12-17
 
 The user selected option A. Retain verified setup and rebuild the features from the requirements without recovering compiled code. The previous audit is historical. The current baseline has three passing setup tests.
 

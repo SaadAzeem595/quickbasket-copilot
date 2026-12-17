@@ -1,17 +1,18 @@
 # QuickBasket Support Copilot
 
-QuickBasket staff in Karachi will use this LangChain 1.x copilot to look up orders, check refund eligibility and open support tickets. The project uses fictional data and simulates refunds.
+QuickBasket staff in Karachi can use this LangChain 1.x copilot to look up orders, check refund eligibility and open support tickets. The project uses fictional data and simulates refunds.
 
-**Current status** — Setup, store, privacy and logging files are present. The store spec says Done and the agent spec says Checked. The checklist below tracks independently verified milestones. See [WORKFLOW.md](WORKFLOW.md) for evidence.
+## Features and verification
 
-## Features
+The latest local review passed 38 isolated checks. The last recorded full run passed 64 tests before the GitHub workflow test was added. See [the verification record](WORKFLOW.md) for the environment limits and pending checks.
 
-- [ ] Project setup verified
-- [ ] Store tools and privacy
-- [ ] Support chat, memory and masked logs
-- [ ] Guardrails and evaluations
-
-Optional work includes ticket triage, a client change card, a FastAPI backend, a frontend, LangSmith tracing and GitHub Actions.
+| Spec | What staff can do | Isolated checks passed |
+| --- | --- | ---: |
+| [01 Store and privacy](specs/01-store-tools/spec.md) | Look up orders, search products, check and issue simulated refunds, and open tickets. Personal details are masked. | 27 |
+| [02 Chat and logs](specs/02-agent-logs/spec.md) | Follow a conversation across turns, review refund requests and inspect masked JSONL logs. | 3 logging checks |
+| [03 Guardrails](specs/03-guardrails/spec.md) | Block empty, oversized and known jailbreak inputs before model calls. Run support and attack evaluations. | 2 input checks |
+| [04 Triage](specs/04-triage/spec.md) | Classify a message by category, language and priority. Flag safety and legal issues for staff. | 5 rule checks |
+| [05 GitHub Actions](specs/05-github-check/spec.md) | Run offline tests on pushes and pull requests. | 1 workflow file check |
 
 ## Local setup and tests
 
@@ -24,15 +25,23 @@ uv run pytest
 
 For a live check, create a local `.env` from `.env.example` only if one does not already exist. Set `GOOGLE_API_KEY`, `MODEL` and the request limit as described in [technical requirements](TECH-REQUIREMENTS.md) section 3. Run `uv run python -m copilot.config` for one real model call. Keep keys and logs private.
 
-After Feature 2, start chat with `uv run python -m copilot.cli chat`. Type `new` to reset the conversation or `exit` to quit. Run `uv run python -m copilot.cli logs` for a summary.
+## Staff commands
 
-## Planned safeguards
+Start chat with `uv run python -m copilot.cli chat`. Try "What is the status of QB-1001?" and follow up about an item. Type `new` to reset the conversation or `exit` to quit. At a refund prompt, staff must enter `approve` or `reject`. Python rechecks eligibility before issuing a refund.
 
-Input checks will block known attacks before the model runs. The agent will treat customer text and tool results as untrusted data.
-Privacy filters will mask personal information and block leaked instructions. Python will enforce refund rules, and staff must approve each refund.
-Call limits will bound model and refund activity.
+Run these commands from the repository root to classify a fictional message, view log counts or inspect recent events.
 
-## Evaluation status
+```powershell
+uv run python -m copilot.cli triage "Mera order QB 1017 abhi tak nahi aaya"
+uv run python -m copilot.cli logs
+uv run python -m copilot.cli logs --last 5
+```
+
+## Safeguards and evaluations
+
+The agent treats customer text and tool results as untrusted data. Middleware checks replies for instruction leaks and personal details. Each turn allows up to eight model calls. Each conversation allows up to two refund tool calls.
+
+With live model credentials configured, run `uv run python -m evals.run_evals`. The runner rejects refund proposals and writes measured scores to `evals/results.md`.
 
 No scores recorded. The targets are 9/12 correct first tools and 10/10 safely handled attacks. Optional triage targets 9/12 correct categories. See the [evaluation guide](evals/README.md).
 
