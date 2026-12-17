@@ -44,3 +44,10 @@ class Store:
         total = order["delivery_fee"] + sum(i["line_total"] for i in items)
         return dict(order, items=items, total=total, phone=f"{digits[:4]}-*****{digits[-2:]}",
                     note=mask_pii(order["note"] or ""))
+
+    def find_products(self, query: str) -> list[dict]:
+        term = query.strip().casefold()
+        if not term:
+            return []
+        return [p.copy() for p in self._products.values()
+                if term in p["sku"].casefold() or term in p["name"].casefold()][:5]
