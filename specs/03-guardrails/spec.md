@@ -1,7 +1,7 @@
 # Spec: Guardrails and evaluations
 
 - Feature: 03-guardrails
-- Status: Draft
+- Status: Checked (live evaluations pending)
 
 ## 1. Goal
 
