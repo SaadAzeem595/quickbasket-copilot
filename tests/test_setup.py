@@ -53,3 +53,15 @@ def test_S7c_settings_read_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "")
     with pytest.raises(ValueError, match="GOOGLE_API_KEY is missing"):
         get_model()
+
+
+def test_S8a_offline_workflow() -> None:
+    from yaml import BaseLoader, load
+
+    job_file = Path(".github/workflows/tests.yml").read_text(encoding="utf8")
+    workflow = load(job_file, Loader=BaseLoader)
+    assert set(workflow["on"]) == {"push", "pull_request"}
+    steps = workflow["jobs"]["tests"]["steps"]
+    commands = [s["run"] for s in steps if "run" in s]
+    assert commands == ["uv sync --locked", "uv run --no-sync pytest tests"]
+    assert "secrets." not in job_file and "GOOGLE_API_KEY" not in job_file
