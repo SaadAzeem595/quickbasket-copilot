@@ -93,3 +93,21 @@ class Store:
                                   sku=sku.strip().upper(), reason=self._reason(reason),
                                   amount=check["amount"]))
         return dict(ok=True, refund_id=number, amount=check["amount"])
+
+    def create_ticket(self, summary: str, category: str, priority: str,
+                      order_id: str | None = None) -> dict:
+        if not summary.strip() or len(summary) > 200:
+            return dict(ok=False, error="Summary must be 1 to 200 characters.")
+        if category not in ("order_status", "refund", "delivery_problem",
+                            "product_question", "complaint", "other"):
+            return dict(ok=False, error="Invalid category.")
+        if priority not in ("low", "normal", "high", "urgent"):
+            return dict(ok=False, error="Invalid priority.")
+        if order_id is not None:
+            order_id = normalize_order_id(order_id)
+            if order_id not in self._orders:
+                return dict(ok=False, error="Unknown order.")
+        number = f"T-{len(self._tickets)+1:04d}"
+        self._tickets.append(dict(ticket_id=number, summary=mask_pii(summary),
+                                  category=category, priority=priority, order_id=order_id))
+        return dict(ok=True, ticket_id=number)
