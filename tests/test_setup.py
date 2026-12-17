@@ -47,8 +47,8 @@ def test_S7b_fake_model_works_in_create_agent_with_tool() -> None:
 
 def test_S7c_settings_read_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Settings are read from environment variables and missing key raises clear error."""
-    monkeypatch.setenv("STORE_TODAY", "2026-12-21")
-    assert store_today() == "2026-12-21"
+    monkeypatch.setenv("STORE_TODAY", "2026-12-22")
+    assert store_today() == "2026-12-22"
 
     monkeypatch.setenv("GOOGLE_API_KEY", "")
     with pytest.raises(ValueError, match="GOOGLE_API_KEY is missing"):

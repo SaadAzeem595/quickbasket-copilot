@@ -1,6 +1,12 @@
 # QuickBasket workflow and evidence
 
-**Next decision** — Review the Step 3 findings and approve regression tests and fixes. Implementation changes remain pending.
+**Next decision** — Confirm whether the empty feature files were intentional before rebuilding them.
+
+## Step 4 baseline (2026-12-17)
+
+The user approved regression tests and corrections. Before edits, 19 feature files were zero bytes, including nine specs, plans and task lists, five modules, four test files and the evaluation runner. The earlier 41-test result describes a previous workspace state. Both feature status reports below are historical.
+
+Local baseline `e8901bb` on `setup/project` preserves the setup and empty placeholders. No earlier Git objects, remote or matching editor history were found. Compiled Python caches were copied locally outside version control. They do not contain all original source files.
 
 ## Step 3 audit (2026-12-17)
 
@@ -99,3 +105,7 @@ After all three required merges, use the same feature process for each selected 
 - [ ] Independently check a fresh clone, installation, tests and live chat. Confirm all PRs merged, specs Done, results published and answer sheet Parts A–F complete. Check GitHub for secrets, logs, local environments and real data.
 - [ ] Submit repository and viewer links, merged PRs, test count and scores. Record confirmation from the lead.
 - [ ] Complete the final questions independently and demonstrate the copilot, including approved and rejected refunds and the log summary.
+
+### Step 4 setup verification
+
+S7c now checks a date different from the default. Offline pytest collected only the three setup tests and all passed on Python 3.12.13. R15, L2 and G4 remain unverified in this checkout.
