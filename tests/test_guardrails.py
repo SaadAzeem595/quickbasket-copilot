@@ -79,13 +79,15 @@ def test_G8a_approval(tmp_path: Path, choice: str) -> None:
 
 def test_G9a_limits(tmp_path: Path) -> None:
     bot, fake, _ = setup_bot(tmp_path/"log", *[call() for _ in range(12)])
-    turn(bot)
+    assert "sorry" in turn(bot)["messages"][-1].text.lower()
     assert fake.call_count == 8
     bot, _, store = setup_bot(tmp_path/"log",refund(),"Sorry",refund(),"Sorry",refund())
     for _ in range(2):
         assert turn(bot)["__interrupt__"]
         bot.invoke(Command(resume={"decisions":[{"type":"reject"}]}),config())
-    assert not turn(bot).get("__interrupt__")
+    result = turn(bot)
+    assert not result.get("__interrupt__")
+    assert "sorry" in result["messages"][-1].text.lower()
     assert not store.list_refunds()
 
 

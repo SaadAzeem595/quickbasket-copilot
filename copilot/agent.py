@@ -75,8 +75,14 @@ class Audit(AgentMiddleware):
         text = state["messages"][-1].text
         self.record("message_in", text=text, chars=len(text))
 
-    def after_agent(self, state: dict, runtime: Any) -> None:
-        self.record("message_out", text=state["messages"][-1].text)
+    def after_agent(self, state: dict, runtime: Any) -> dict | None:
+        reply = state["messages"][-1]
+        if reply.text.startswith(("Model call limits exceeded:", "'issue_refund' tool call limit reached:")):
+            text = "Sorry, I reached the request limit. Please ask a staff member for help."
+            self.record("message_out", text=text)
+            return {"messages": [reply.model_copy(update={"content": text})]}
+        self.record("message_out", text=reply.text)
+        return None
 
     def wrap_tool_call(self, request: Any, handler: Callable) -> Any:
         call = request.tool_call
