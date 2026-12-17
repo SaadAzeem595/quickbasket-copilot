@@ -123,3 +123,4 @@ After all three required merges, use the same feature process for each selected 
 ### Step 4 setup verification
 
 S7c now checks a date different from the default. Offline pytest collected only the three setup tests and all passed on Python 3.12.13. R15, L2 and G4 remain unverified in this checkout.
+2026-12-17 | Feature 1 | All 27 planned tests initially failed or errored on missing functions. 30 passed with setup after implementation. Part 7 examples checked by AI. No independent human sign-off or remote merge.
