@@ -1,7 +1,7 @@
 # Spec: GitHub test check
 
 - Feature: 05 GitHub test check
-- Status: Draft
+- Status: Checked (hosted run pending)
 
 ## 1. Goal
 Catch regressions on every push and pull request without using a model key.
