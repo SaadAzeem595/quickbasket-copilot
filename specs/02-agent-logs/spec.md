@@ -1,7 +1,7 @@
 # Spec: Support chat and masked logs
 
 - Feature: 02-agent-logs
-- Status: Draft
+- Status: Done
 
 ## 1. Goal
 
