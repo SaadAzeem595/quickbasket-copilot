@@ -1,6 +1,20 @@
 # QuickBasket workflow and evidence
 
-**Next decision** — Confirm whether the empty feature files were intentional before rebuilding them.
+**Next decision** — Review the [Feature 1 plan](specs/01-store-tools/plan.md) and [tasks](specs/01-store-tools/tasks.md) before writing tests.
+
+## Clean rebuild, 2026-12-17
+
+The user selected option A. Retain verified setup and rebuild the features from the requirements without recovering compiled code. The previous audit is historical. The current baseline has three passing setup tests.
+
+| Stage | Evidence | Status |
+|---|---|---|
+| Setup | Local commits e8901bb and cd39c76 | Offline checks passed. Live check and merge unverified. |
+| Feature 1 specification | Local branch feature/01-store-tools from cd39c76, 18 rules and 27 criteria | User approved the specification on 2026-12-17 |
+| Feature 1 plan and tasks | 27 named tests and 12 ordered tasks | Awaiting approval |
+| Feature 1 tests and code | Empty placeholders | Pending |
+| Features 2 and 3 | Recheck L2 and G4 from the earlier audit when rebuilt | Pending |
+
+No remote is configured. The draft branch starts from local setup. Confirm the setup merge and reconcile the branch with main before implementation.
 
 ## Step 4 baseline (2026-12-17)
 
