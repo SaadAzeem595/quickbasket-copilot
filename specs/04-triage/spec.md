@@ -1,7 +1,7 @@
 # Spec: Ticket triage
 
 - Feature: 04-triage
-- Status: Draft
+- Status: Done
 
 ## 1. Goal
 
