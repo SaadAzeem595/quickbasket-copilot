@@ -51,3 +51,35 @@ class Store:
             return []
         return [p.copy() for p in self._products.values()
                 if term in p["sku"].casefold() or term in p["name"].casefold()][:5]
+
+    @staticmethod
+    def _reason(reason: str) -> str:
+        return "_".join(reason.lower().replace("-", " ").split())
+
+    def check_refund(self, order_id: str, sku: str, reason: str) -> dict:
+        def refuse(message: str) -> dict:
+            return dict(eligible=False, amount=0, message=message)
+
+        order = self.get_order(order_id)
+        if not order or order["status"] != "delivered":
+            return refuse("A delivered order is required.")
+        item = next((i for i in order["items"] if i["sku"] == sku.strip().upper()), None)
+        if not item:
+            return refuse("Item is not in this order.")
+        category = item["category"]
+        allowed = {"damaged", "wrong_item", "missing"}
+        if category in ("fresh", "grocery"):
+            allowed.add("expired")
+        if category == "electronics":
+            allowed.add("not_working")
+        if category in ("grocery", "household"):
+            allowed.add("changed_mind")
+        if self._reason(reason) not in allowed:
+            return refuse("Reason is not allowed for this item.")
+        age = (self.today - date.fromisoformat(order["delivered_on"])).days
+        if not 0 <= age <= (1 if category == "fresh" else 7):
+            return refuse("Outside the refund period.")
+        if any(r["order_id"] == order["order_id"] and r["sku"] == item["sku"]
+               for r in self._refunds):
+            return refuse("Already refunded.")
+        return dict(eligible=True, amount=item["line_total"], message="Eligible for refund.")
