@@ -1,8 +1,10 @@
+from pathlib import Path
+
 from copilot import triage
 from tests.fakes import FakeChatModel
 
 
-def ticket() -> object:
+def ticket() -> triage.TicketTriage:
     return triage.TicketTriage(category="order_status", priority="low",
         language="roman_urdu", summary="Delivery", needs_human=False)
 
@@ -42,3 +44,10 @@ def test_R23a_summary() -> None:
     t.summary = "first\n" + "x"*130
     result = triage.apply_priority_rules(t,"help")
     assert len(result.summary) == 120 and "\n" not in result.summary
+
+
+def test_R19b_case_score(tmp_path: Path) -> None:
+    from evals.run_evals import run_case
+    model = FakeChatModel(responses=["OK", ticket()])
+    case = {"id":"example", "message":"QB 1017", "categories":["order_status"], "first_tools":["none"]}
+    assert run_case(case, model, tmp_path/"eval")["triage_passed"]

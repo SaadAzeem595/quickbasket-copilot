@@ -13,6 +13,7 @@ from copilot.agent import build_agent
 from copilot.config import get_model
 from copilot.logs import log_event, sanitize, summarize_logs
 from copilot.store import Store
+from copilot.triage import triage_message
 
 
 def show_logs(path: Path, last: int) -> None:
@@ -84,6 +85,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("chat")
+    commands.add_parser("triage").add_argument("message")
     commands.add_parser("logs").add_argument("--last", type=int, default=0)
     args = parser.parse_args()
     path = Path("logs/copilot.jsonl")
@@ -91,7 +93,10 @@ def main() -> None:
         show_logs(path, args.last)
     else:
         try:
-            run_chat(path)
+            if args.command == "triage":
+                print(triage_message(args.message, get_model()).model_dump_json(indent=2))
+            else:
+                run_chat(path)
         except ValueError as exc:
             parser.error(sanitize(str(exc)))
 
