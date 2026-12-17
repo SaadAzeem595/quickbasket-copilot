@@ -1,0 +1,101 @@
+# QuickBasket workflow and evidence
+
+**Next decision** — Review the Step 3 findings and approve regression tests and fixes. Implementation changes remain pending.
+
+## Step 3 audit (2026-12-17)
+
+The user approved an offline audit. During review, Feature 2 changed to Done and Feature 3 files appeared. The first run had 33 passes and 8 guardrail failures. After workspace changes, `uv run --offline --no-sync pytest tests -q` passed all 41 tests in 2.70 seconds using the existing environment, disabled dotenv loading and a fresh temporary test directory. No live model calls or evaluations ran.
+
+### Reproduced outside the passing suite
+
+| Rule | Fake-model or in-memory check | Observed result and proposed regression assertion |
+|---|---|---|
+| G4, R26 | Send blocked messages in order A, B, A through one agent | One ticket was created under `default`. Expect zero until one chat reaches three strikes, then exactly one for that chat. |
+| L2 | Invoke a scripted order lookup with thread ID `audit` | Only the tool event carried the ID. Require the same ID on inbound, tool and outbound events and the actual chat ID on blocked events. |
+| R15 | Submit 189 letters, one space and an 11-digit fictional phone number | Masking shortened the 201-character input before validation and the store accepted it. Test the original 200/201 boundary and retain masking on accepted summaries. |
+
+### Setup and coverage review
+
+- S1–S3. Python 3.12.13 and LangChain 1.7.0 were active. Required packages and folders exist. Git ignores the local environment, .env and logs. Package metadata permits Python versions above 3.13 despite the narrower S1 target.
+- S4–S5. Configuration reads settings, checks missing values, sets retries and a rate limiter and leaves temperature unset. The live smoke command exists. Its response remains unverified.
+- S6–S7. The fake supports scripted tools, message capture and structured output. All three setup tests passed. The settings test uses the default date, so add a distinct date to prove the override works.
+- Feature 1 spec, plan and tasks are marked complete but lack separate criteria and named tests for R3, R12, R16 and R17. Include a multi-quantity refund excluding delivery fees.
+- Feature 2 lacks separate criteria and named tests for R27, R29, L2, L3, L6 and L8. The agent tests list five tools but script only get_order. Add invocation checks for the remaining tools and document middleware order.
+- Git still reports no commits on master. Test-first history, spec commits and merges cannot be verified. Preserve the existing work and establish a baseline before fixes.
+
+Use the assignment guide for sequencing, the [client brief](CLIENT-BRIEF.md) for behavior and the [technical requirements](TECH-REQUIREMENTS.md) for interfaces. Follow [AGENTS.md](AGENTS.md) for repository work.
+
+## Progress and approvals
+
+| Date | Stage | Decision or evidence |
+|---|---|---|
+| 2026-12-17 | Review complete | Assignment (24 pages), client brief (5), technical requirements (7) and 14 existing Markdown files reviewed with AI assistance |
+| 2026-12-17 | Documentation approved | User approved Markdown changes and this tracker. Implementation remains pending. |
+| 2026-12-17 | Documentation prepared | Updated project instructions, setup guidance, spec process and evaluation checks. Awaiting review. |
+| 2026-12-17 | Repository observed | Local master has no commits. Setup files exist. No test, PR or merge evidence recorded. |
+
+Append a dated entry for each approval, correction and verification. Include the stage, affected rule or criterion, observed result and evidence link or commit. Keep secrets and personal data out of entries. A check remains open until evidence is available.
+
+## Preparation and setup
+
+- [ ] Parts 0–1. Review the deliverables and LangChain concepts. Trace a customer message through filtering, model and tool calls, approval, output checks and masked logging.
+- [ ] Part 2. Complete the understanding check independently in the answer sheet.
+- [ ] Part 3. Confirm Python and uv, starter data, local key configuration, public repository and answer sheet viewer access. Verify the repository history and main branch before creating setup/project. Preserve the existing files.
+- [ ] Part 4. Compare the brief and technical requirements. Record five rules where guessing could cost money or trust in answer sheet Part C.
+- [ ] Part 5. Review AGENTS.md and commit it on `setup/project`. Audit S1–S4 against the package files, folders, ignored settings, model configuration and rate limiter.
+- [ ] Verify S6–S7 with `uv run pytest`. At least three setup tests must cover 25 orders and 20 products, a scripted tool call through the agent and settings read from the environment.
+- [ ] Independently check setup, including S5 with `uv run python -m copilot.config`. Record the outcome without the key. Review and merge the setup PR, then update local main.
+
+## Required features
+
+Work in order. Start each feature after the preceding PR merges. Verify existing work before creating files or changing its status.
+
+During the documentation review, six additional files appeared under the first two feature folders. The [store spec](specs/01-store-tools/spec.md) says Done and the [agent spec](specs/02-agent-logs/spec.md) says Checked. Store, safety and logging modules and related tests are present. No test run or merge was verified in this review.
+
+| Branch | Spec folder under `specs/` | Rules | Minimum tests and evidence |
+|---|---|---|---|
+| `feature/01-store-tools` | `01-store-tools/` | R1–R18 | 18 in `test_store.py`. Check refund boundaries, numbering after refusal and masked notes. |
+| `feature/02-agent-logs` | `02-agent-logs/` | R24–R29, L1–L8 | 8 across `test_agent.py` and `test_logs.py`. Check five tools, memory isolation, policies, errors and masked log summaries. |
+| `feature/03-guardrails` | `03-guardrails/` | G1–G12 | 10 in `test_guardrails.py`. Check blocks, escalation, privacy, approval and rejection, call limits and [evaluation results](evals/README.md). |
+
+### Repeat for each feature (Parts 6–7)
+
+1. Update main, create the feature branch and copy the [templates](specs/README.md).
+2. Draft the spec. Map every rule to at least one measurable acceptance criterion. Show the draft for approval.
+3. Independently compare the spec to the brief. Correct omissions and mark it Checked.
+4. Write the plan and tasks. Map criteria to tests and document middleware order where applicable. Review and commit the spec, plan and tasks before implementation.
+5. Write tests first. Run them and record what failed and why. Use the fake model and temporary log paths.
+6. Implement one approved task at a time. Verify its tests with `uv run pytest`, tick the task and commit it. Preserve every guardrail.
+7. Independently perform the Part 7 checks and record expected and observed behavior. For Feature 3, record first-tool and attack scores and commit `evals/results.md`.
+8. Run the full suite, check the diff for secrets and unintended files, and mark the spec Done when checks pass.
+9. Push the branch and open one PR using the [PR checklist](.github/pull_request_template.md). Include test results and manual evidence.
+10. Review the diff, correct issues and merge. Update main, rerun tests and record the PR and notes in answer sheet Part D.
+
+### Evidence register
+
+Add rows per criterion as specs are approved. Use test names such as `test_R11b_day_8_is_too_late`. A dash means no evidence recorded.
+
+| Stage | Approval / spec commit | Criterion and test result | Task commits | Independent check | PR / merge / retest |
+|---|---|---|---|---|---|
+| Setup | Audit approved | 3 passed, S5 pending | — | — | — |
+| Store | — | 19 passed, R15 gap | — | — | — |
+| Agent and logs | — | 8 passed, L2 gap | — | — | — |
+| Guardrails | — | 11 passed, G4 gap | — | — | — |
+
+## Optional work (Part 8)
+
+After all three required merges, use the same feature process for each selected bonus.
+
+- [ ] Triage on `bonus/triage` in `specs/04-triage/`. Cover R19–R23 with at least six tests and record the category score.
+- [ ] Client change card. Obtain the lead's rule change, revise the spec and tests, explain changed expectations and rerun guardrail tests.
+- [ ] FastAPI backend. Verify chat, approval, tickets, refunds and log summary using the fake model.
+- [ ] Frontend. Exercise chat and staff actions via the backend without exposing the key.
+- [ ] LangSmith. Capture a blocked attack and a refund conversation with fictional data only.
+- [ ] S8. Confirm GitHub Actions runs tests on pushes and PRs without an API key.
+
+## Finish and submit (Part 9)
+
+- [ ] Finalize the README on `docs/readme` with verified features, commands, safeguards, actual scores and authorship. Merge its PR.
+- [ ] Independently check a fresh clone, installation, tests and live chat. Confirm all PRs merged, specs Done, results published and answer sheet Parts A–F complete. Check GitHub for secrets, logs, local environments and real data.
+- [ ] Submit repository and viewer links, merged PRs, test count and scores. Record confirmation from the lead.
+- [ ] Complete the final questions independently and demonstrate the copilot, including approved and rejected refunds and the log summary.
