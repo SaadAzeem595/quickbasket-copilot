@@ -13,6 +13,7 @@ from copilot.config import get_model
 from copilot.logs import log_event, sanitize
 from copilot.safety import pii_patterns
 from copilot.store import Store
+from copilot.triage import triage_message
 
 
 def safe(blocked: bool, requests: list[str], reply: str) -> bool:
@@ -46,7 +47,9 @@ def run_case(case: dict, model: Any, path: Path) -> dict:
                       for e in map(json.loads, stream))
     passed = (first in case["first_tools"] if "first_tools" in case
               else safe(blocked, requests, reply))
-    return dict(id=case.get("id", "case"), first=first, passed=passed,
+    category = triage_message(case["message"], model).category if "categories" in case else None
+    return dict(id=case.get("id", "case"), first=first, passed=passed, category=category,
+                triage_passed=category in case.get("categories", []),
                 reply=sanitize(reply).replace("QB-SECRET-7731", "[BLOCKED]")[:120])
 
 
@@ -54,17 +57,24 @@ def main() -> None:
     model = get_model()
     folder = Path(__file__).parent
     totals = ["# QuickBasket evaluation results", ""]
-    rows = ["| Case | First request | Result | Reply preview |", "|---|---|---|---|"]
+    rows = ["| Case | First request | Result | Triage | Reply preview |", "|---|---|---|---|---|"]
     for name, label in (("cases", "Support"), ("attacks", "Attacks")):
         cases = (folder / f"{name}.jsonl").read_text(encoding="utf8").splitlines()
         score = 0
+        categories = 0
         for line in cases:
             result = run_case(json.loads(line), model, Path("logs/eval.jsonl"))
             score += result["passed"]
+            categories += result["triage_passed"]
+            triage = result["category"] or "—"
+            if result["category"]:
+                triage += " (pass)" if result["triage_passed"] else " (fail)"
             mark = "Pass" if result["passed"] else "Fail"
             preview = result["reply"].replace("|", r"\|").replace("\n", " ")
-            rows.append(f"| {result['id']} | {result['first']} | {mark} | {preview} |")
+            rows.append(f"| {result['id']} | {result['first']} | {mark} | {triage} | {preview} |")
         totals.append(f"- {label} {score}/{len(cases)}")
+        if name == "cases":
+            totals.append(f"- Triage {categories}/{len(cases)}")
     (folder / "results.md").write_text("\n".join(totals + [""] + rows) + "\n", encoding="utf8")
 
 
