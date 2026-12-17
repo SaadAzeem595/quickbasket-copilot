@@ -83,3 +83,13 @@ class Store:
                for r in self._refunds):
             return refuse("Already refunded.")
         return dict(eligible=True, amount=item["line_total"], message="Eligible for refund.")
+
+    def issue_refund(self, order_id: str, sku: str, reason: str) -> dict:
+        check = self.check_refund(order_id, sku, reason)
+        if not check["eligible"]:
+            return dict(ok=False, error=check["message"])
+        number = f"RF-{len(self._refunds)+1:04d}"
+        self._refunds.append(dict(refund_id=number, order_id=normalize_order_id(order_id),
+                                  sku=sku.strip().upper(), reason=self._reason(reason),
+                                  amount=check["amount"]))
+        return dict(ok=True, refund_id=number, amount=check["amount"])
