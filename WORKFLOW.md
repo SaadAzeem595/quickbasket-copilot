@@ -124,3 +124,4 @@ After all three required merges, use the same feature process for each selected 
 
 S7c now checks a date different from the default. Offline pytest collected only the three setup tests and all passed on Python 3.12.13. R15, L2 and G4 remain unverified in this checkout.
 2026-12-17 | Feature 1 | All 27 planned tests initially failed or errored on missing functions. 30 passed with setup after implementation. Part 7 examples checked by AI. No independent human sign-off or remote merge.
+2026-12-17 | Feature 2 | 14 expected failures then 44 passed overall. Verified the actual graph thread ID on inbound, tool and outbound events. Staff rejection left refunds empty. Local branch only.
