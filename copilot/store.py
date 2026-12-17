@@ -30,3 +30,17 @@ class Store:
 
     def list_refunds(self) -> list[dict]:
         return [row.copy() for row in self._refunds]
+
+    def get_order(self, order_id: str) -> dict | None:
+        order = self._orders.get(normalize_order_id(order_id))
+        if not order:
+            return None
+        items = []
+        for line in order["items"]:
+            product = self._products[line["sku"]]
+            items.append(dict(line, name=product["name"], category=product["category"],
+                              line_total=line["qty"] * line["price"]))
+        digits = "".join(c for c in order["phone"] if c.isdigit())
+        total = order["delivery_fee"] + sum(i["line_total"] for i in items)
+        return dict(order, items=items, total=total, phone=f"{digits[:4]}-*****{digits[-2:]}",
+                    note=mask_pii(order["note"] or ""))
