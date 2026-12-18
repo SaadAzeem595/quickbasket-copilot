@@ -1,7 +1,7 @@
 # Spec: Ticket triage
 
 - Feature: 04-triage
-- Status: Done
+- Status: Checked (live category score pending)
 
 ## 1. Goal
 

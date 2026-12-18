@@ -1,7 +1,7 @@
 # Spec: Support chat and masked logs
 
 - Feature: 02-agent-logs
-- Status: Done
+- Status: Checked (independent staff walkthrough pending)
 
 ## 1. Goal
 
@@ -39,7 +39,9 @@ Support chat and masked logs for QuickBasket staff handling fictional customer c
 - R29-a — Given a configured model, chat uses it through the factory.
 - L1-a — Two events produce two parseable records.
 - L2-a — For chat A all message and tool events carry A.
-- L3-a — When a tool raises, log an ERROR and a failed call.
+- L3-a — Record inbound text with its original character count, tool details and checked outbound text.
+- L3-b — When a tool raises, log an ERROR and a failed call.
+- L4-b — Mask before truncating text to 500 characters. Only inbound messages require chars.
 - L4-a — Given nested phone text and a long reply, redact and truncate.
 - L5-a — A lookup logs its arguments, success and nonnegative milliseconds.
 - L6-a — When staff reject, write the decision and reason.

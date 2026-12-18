@@ -1,5 +1,48 @@
 # QuickBasket workflow and evidence
 
+## Current recovery record, 18 December 2026
+
+Use the application root containing pyproject.toml. The outer starter repository is separate. Its published main commit 1793037 tracked only assignment material and an embedded repository pointer. Recovery commit 872692f joins that ancestry to the application tree. The original feature branches were developed locally. No historical GitHub merges are claimed.
+
+| Check | Evidence | Remaining work |
+|---|---|---|
+| Setup | 15d7181, S7a–c passed. Without a key the command exited 1 with a clear message. | Student smoke check and fresh clone |
+| Store | 433f604 and 12f408c. All 35 planned functions map to 80 passing cases. Supplied data unchanged from e8901bb. | T01 and T16 independent checks |
+| Chat and logging | 39fe4da reconciled review tests and section 6 fields. | Live conversation and log walkthrough |
+| Guardrails | a9ec5e9 retained metadata and exact masks. b508528 added the refund preview. 7f83f99 handled preview failures. | Student attack and refund walkthrough |
+| Evaluations | 5e697af tested report generation with structured fake responses. | Run live and publish genuine scores |
+| GitHub | Local workflow checks pass. | Publication, reviews, hosted CI and fresh clone |
+
+The first combined suite passed 176 of 185. Fixing five incorrect expectations brought it to 181 passes. The new second-amount test brought the total to 186. The first full regression passed 185 with one preview error on a simulated incomplete order. After 7f83f99 all 186 passed on Python 3.12.13 with zero failures, errors or skips. Dotenv and tracing were disabled and the model keys removed from the test process.
+
+```powershell
+uv run --offline --no-sync pytest tests -q -p no:cacheprovider --basetemp="$env:TEMP/qb-$([guid]::NewGuid())" --tb=short
+```
+
+## Historical checkout evidence
+
+The dated records below preserve earlier findings, including failures superseded by the current recovery record.
+
+The project uses a [16-step feature workflow](specs/README.md#checkpoints-for-each-remaining-feature). The following results were recorded on separate local checkouts on 18 December 2026. The combined regression is recorded above.
+
+| Checkout | Last recorded offline result | Open work |
+|---|---|---|
+| docs/readme working tree | 118 passed with a fresh pytest temporary directory | Review the uncommitted Feature 1 revision and setup changes. |
+| feature/02-agent-logs at c676311 | 69 passed, 4 failed | Record outbound character counts and reconcile the deferred guardrail test with the exact G3 wording. |
+| feature/03-guardrails at 4f34628 | 91 passed, 4 failed | Correct R5 placeholder labels in both directions, show the refund amount before approval and log outbound character counts. |
+
+### Earlier isolated checks
+
+These checks covered selected behaviors. See the [verification record](WORKFLOW.md) for their scope.
+
+| Spec | What staff can do | Isolated checks passed |
+| --- | --- | ---: |
+| [01 Store and privacy](specs/01-store-tools/spec.md) | Look up orders, search products, check and issue simulated refunds, and open tickets. Personal details are masked. | 27 |
+| [02 Chat and logs](specs/02-agent-logs/spec.md) | Follow a conversation across turns, review refund requests and inspect masked JSONL logs. | 3 logging checks |
+| [03 Guardrails](specs/03-guardrails/spec.md) | Block empty, oversized and known jailbreak inputs before model calls. Run support and attack evaluations. | 2 input checks |
+| [04 Triage](specs/04-triage/spec.md) | Classify a message by category, language and priority. Flag safety and legal issues for staff. | 5 rule checks |
+| [05 GitHub Actions](specs/05-github-check/spec.md) | Run offline tests on pushes and pull requests. | 1 workflow file check |
+
 ## Feature 1 revision 2 — T10 baseline (2026-12-18)
 
 On `docs/readme`, R5 passed 3/3 and the store suite passed 80/80 without import substitutions. The full run passed 92 tests with 26 setup errors from denied access to pytest's default temporary directory. With a fresh `--basetemp`, all 118 passed. No masking change was needed. T10 remains open pending T09 review and a separate test commit.
@@ -85,7 +128,7 @@ Append a dated entry for each approval, correction and verification. Include the
 - [ ] Part 3. Confirm Python and uv, starter data, local key configuration, public repository and answer sheet viewer access. Verify the repository history and main branch before creating setup/project. Preserve the existing files.
 - [ ] Part 4. Compare the brief and technical requirements. Record five rules where guessing could cost money or trust in answer sheet Part C.
 - [ ] Part 5. Review AGENTS.md and commit it on `setup/project`. Audit S1–S4 against the package files, folders, ignored settings, model configuration and rate limiter.
-- [ ] Verify S6–S7 with `uv run pytest`. At least three setup tests must cover 25 orders and 20 products, a scripted tool call through the agent and settings read from the environment.
+- [x] Verify S6–S7 with `uv run pytest`. At least three setup tests must cover 25 orders and 20 products, a scripted tool call through the agent and settings read from the environment.
 - [ ] Independently check setup, including S5 with `uv run python -m copilot.config`. Record the outcome without the key. Review and merge the setup PR, then update local main.
 
 ## Required features
@@ -113,7 +156,7 @@ During the documentation review, six additional files appeared under the first t
 9. Push the branch and open one PR using the [PR checklist](.github/pull_request_template.md). Include test results and manual evidence.
 10. Review the diff, correct issues and merge. Update main, rerun tests and record the PR and notes in answer sheet Part D.
 
-### Evidence register
+### Historical evidence register before recovery
 
 Add rows per criterion as specs are approved. Use test names such as `test_R11b_day_8_is_too_late`. A dash means no evidence recorded.
 

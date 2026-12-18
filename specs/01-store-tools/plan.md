@@ -32,12 +32,12 @@ Use only the supplied fictional records and an explicit store date for repeatabl
 **Refund validation.** Use the same deterministic check for enquiries and issuance.
 
 1. Resolve the order and require delivered status. Find the requested line by case-insensitive SKU.
-2. Normalize the reason for case, spaces and dashes. Reject unknown reasons and apply the six-by-four matrix in [R9?R10](spec.md#3-rules).
+2. Normalize the reason for case, spaces and dashes. Reject unknown reasons and apply the six-by-four matrix in [R9 to R10](spec.md#3-rules).
 3. Count calendar days since delivery, starting at zero. Include day one for fresh items and day seven for other categories.
 4. Check the canonical order ID and SKU against this store's refund history. For an eligible line return quantity times recorded unit price in integer rupees. Exclude delivery and all other lines.
 5. Keep checks read-only. Repeat the full check immediately before issuance. On success assign the next refund ID and append one record. A prior positive check reserves nothing.
 
-**Tickets and refusals.** Validate the original 1?200 character summary, category, priority and any supplied order reference before assigning a ticket ID. On any refusal preserve both histories, their existing contents, both next identifiers and the supplied data. Derive each next ID from successful records in its own history.
+**Tickets and refusals.** Validate the original 1 to 200 character summary, category, priority and any supplied order reference before assigning a ticket ID. On any refusal preserve both histories, their existing contents, both next identifiers and the supplied data. Derive each next ID from successful records in its own history.
 
 Example histories after R18-b, shown together for comparison. Each public listing returns its own list.
 
@@ -54,16 +54,16 @@ The signatures below preserve Section 4. Numbered IDs illustrate the first succe
 
 | Function | Input | Output | Rules |
 |---|---|---|---|
-| `mask_pii(text)` | Free text | String with `[PHONE]`, `[CNIC]`, `[EMAIL]` and `[CARD]` substitutions | R4?R5 |
+| `mask_pii(text)` | Free text | String with `[PHONE]`, `[CNIC]`, `[EMAIL]` and `[CARD]` substitutions | R4 to R5 |
 | `normalize_order_id(text)` | Reference text | Canonical string such as `QB-1001` or `None` | R1 |
 | `Store(data_dir="data", today=None)` | Data folder and optional ISO date string | Independent store using `store_today()` when the date is omitted | R11, R18 |
-| `store.get_order(order_id)` | Any accepted order reference | Dictionary with `order_id`, `customer_name`, `phone`, `area`, `note`, `status`, `placed_on`, `delivered_on`, `items`, `delivery_fee`, `total`, or `None`. Each item has `sku`, `name`, `category`, `qty`, `price`, `line_total`. | R1?R5 |
+| `store.get_order(order_id)` | Any accepted order reference | Dictionary with `order_id`, `customer_name`, `phone`, `area`, `note`, `status`, `placed_on`, `delivered_on`, `items`, `delivery_fee`, `total`, or `None`. Each item has `sku`, `name`, `category`, `qty`, `price`, `line_total`. | R1 to R5 |
 | `store.find_products(query)` | Search text | List of zero to five dictionaries with `sku`, `name`, `category`, `price`, `in_stock` | R6 |
-| `store.check_refund(order_id, sku, reason)` | Three strings | `{"eligible": bool, "amount": int, "message": str}` with amount 0 on refusal | R7?R13 |
-| `store.issue_refund(order_id, sku, reason)` | Three strings | `{"ok": True, "refund_id": "RF-0001", "amount": int}` or `{"ok": False, "error": str}` | R7?R14 |
-| `store.create_ticket(summary, category, priority, order_id=None)` | Three strings and an optional order reference | `{"ok": True, "ticket_id": "T-0001"}` or `{"ok": False, "error": str}` | R15?R17 |
-| `store.list_tickets()` | None | List of dictionaries with `ticket_id`, `summary`, `category`, `priority`, `order_id` | R15?R18 |
-| `store.list_refunds()` | None | List of dictionaries with `refund_id`, `order_id`, `sku`, `reason`, `amount` | R13?R14, R18 |
+| `store.check_refund(order_id, sku, reason)` | Three strings | `{"eligible": bool, "amount": int, "message": str}` with amount 0 on refusal | R7 to R13 |
+| `store.issue_refund(order_id, sku, reason)` | Three strings | `{"ok": True, "refund_id": "RF-0001", "amount": int}` or `{"ok": False, "error": str}` | R7 to R14 |
+| `store.create_ticket(summary, category, priority, order_id=None)` | Three strings and an optional order reference | `{"ok": True, "ticket_id": "T-0001"}` or `{"ok": False, "error": str}` | R15 to R17 |
+| `store.list_tickets()` | None | List of dictionaries with `ticket_id`, `summary`, `category`, `priority`, `order_id` | R15 to R18 |
+| `store.list_refunds()` | None | List of dictionaries with `refund_id`, `order_id`, `sku`, `reason`, `amount` | R13 to R14, R18 |
 
 ## 5. Screens
 
@@ -75,7 +75,7 @@ Use a fresh store dated `2026-12-21` per independent example. Keep the same stor
 
 Exercise all 24 refund combinations with QB-1001 F-102 and G-201, QB-1024 H-301 and QB-1003 E-401. For R11 use QB-1014, QB-1001, QB-1002, QB-1013, QB-1003 and QB-1004 for days 0, 1, 2, 6, 7 and 8 respectively. Cover all 24 valid ticket pairs and invalid alternatives. Use multiple examples inside a criterion's named test.
 
-Each row maps one criterion to one test. Review means the test exists and its assertions must be checked against revision 2. Add means the test is planned.
+Each row maps one criterion to one test. Review and Add describe the original plan. All 35 named tests now exist and pass across 80 cases.
 
 | Rule | Checks criterion | Public operation | Test name | Test file | Action |
 |---|---|---|---|---|---|

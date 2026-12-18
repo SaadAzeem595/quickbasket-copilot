@@ -20,7 +20,7 @@ Use build_agent(model, store, checkpointer=None, log_path="logs/copilot.jsonl") 
 
 ## 5. Screens
 
-Show tool names during work and only the checked reply at the end. Staff review each pending refund before the agent resumes.
+Show tool names during work and only the checked reply at the end. The approval description uses Store.check_refund on the active store. Staff see the amount or a warning before deciding. Only an approved issue_refund can change refund history.
 
 ## 6. Test plan
 
@@ -38,6 +38,9 @@ Show tool names during work and only the checked reply at the end. Staff review 
 | test_G10a_money | G10-a | tests/test_guardrails.py |
 | test_G11a_support | G11-a | tests/test_guardrails.py |
 | test_G12a_attacks | G12-a | tests/test_guardrails.py |
+| test_G7b_metadata | G7-b | tests/test_guardrails.py |
+| test_G8b_amount_before_decision | G8-b | tests/test_guardrails.py |
+| test_G12b_report | G12-b | tests/test_guardrails.py |
 
 ## 7. Risks
 

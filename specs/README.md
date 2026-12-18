@@ -21,6 +21,8 @@ After setup merges, work through the folders above in order. Store tools cover R
 
 ## Checkpoints for each remaining feature
 
+These checkpoints expand the ten assignment steps. See the [current record](../WORKFLOW.md) for the actual corrective reviews.
+
 Record evidence in [WORKFLOW.md](../WORKFLOW.md). Use the actual approved task ID and behavior in each implementation commit. Keep independent checks open until the student confirms them.
 
 1. Create a feature branch from updated main after the preceding feature merges.
@@ -38,4 +40,4 @@ Record evidence in [WORKFLOW.md](../WORKFLOW.md). Use the actual approved task I
 13. Perform the assignment's manual checks and record any outstanding independent verification.
 14. Run `uv run pytest` and `git diff --check`. Mark the spec Done only after required checks pass.
 15. Push the branch and open a pull request with evidence and remaining limitations.
-16. Self-review the complete diff, confirm CI, merge, update local main and rerun the tests. Record the PR and merge commit.
+16. Self-review the complete diff, check CI when enabled, merge, update local main and rerun the tests. Record the PR and merge commit.
