@@ -1,5 +1,6 @@
 """Fake chat model for offline unit tests (S6)."""
 
+from copy import deepcopy
 from typing import Any, Callable, Sequence
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
@@ -33,7 +34,8 @@ class FakeChatModel(BaseChatModel):
         run_manager: Any = None,
         **kwargs: Any,
     ) -> ChatResult:
-        self.received_messages.append(list(messages))
+        # Keep earlier calls intact even if a later step edits a message.
+        self.received_messages.append(deepcopy(messages))
         self.call_count += 1
 
         if not self.responses:
