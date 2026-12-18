@@ -149,3 +149,9 @@ S7c now checks a date different from the default. Offline pytest collected only 
 2026-12-17 | Feature 2 | 14 expected failures then 44 passed overall. Verified the actual graph thread ID on inbound, tool and outbound events. Staff rejection left refunds empty. Local branch only.
 2026-12-17 | Feature 3 | 10 initial failures. 57 tests passed after implementation and a follow-up check for polite limit responses. No live credentials or external scores.
 2026-12-17 | Triage | Six initial failures plus a missing category result reproduced. 64 passed after the CLI and evaluation changes.
+
+## Recovery test integration, 18 December 2026
+
+The application baseline passed 118 tests. Feature 2 passed 69 with 4 failures and Feature 3 passed 93 with 2 failures. Combining their expanded agent, logging and guardrail tests against the application produced 176 passes and 9 failures. The tests under tests/ on the recovery branch are authoritative.
+
+Section 6 requires chars only for message_in. Outbound tests still check masked text and the 500-character limit. The blocked response assertion now includes ?your QuickBasket orders? exactly as G3 requires. These corrections leave the production logging contract and refusal unchanged.
