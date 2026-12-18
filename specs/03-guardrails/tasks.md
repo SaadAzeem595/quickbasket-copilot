@@ -8,3 +8,7 @@
 - [x] 4. Implement the evaluation runner with automatic rejection, separate logs and report checks (up to 30 minutes)
 - [x] 5. Run the complete offline suite and verify no real credentials are used (up to 30 minutes)
 - [ ] 6. Run live evaluations once credentials are configured and record measured scores (up to 30 minutes)
+
+## Recovery checks
+
+- [x] G7. Normalize LangChain redaction labels in the existing middleware. All 21 selected privacy, leak, history and metadata tests passed.
