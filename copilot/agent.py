@@ -1,6 +1,7 @@
 """Support agent with per-conversation memory and audited store access."""
 
 import json
+import re
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Callable
@@ -103,6 +104,27 @@ class SupportState(AgentState):
     strikes: NotRequired[int]
 
 
+def _r5_labels(message: Any) -> dict | None:
+    """Translate LangChain redaction labels without rebuilding signed messages."""
+    def normalize(text: str) -> str:
+        return re.sub(r"\[REDACTED_(PHONE|CNIC|EMAIL|CARD)\]", r"[\1]", text)
+
+    content = message.content
+    if isinstance(content, str):
+        updated = normalize(content)
+    else:
+        updated = []
+        for block in content:
+            if isinstance(block, str):
+                block = normalize(block)
+            elif isinstance(block.get("text"), str):
+                block = {**block, "text": normalize(block["text"])}
+            updated.append(block)
+    if updated != content:
+        return {"messages": [message.model_copy(update={"content": updated})]}
+    return None
+
+
 class Protection(AgentMiddleware):
     state_schema = SupportState
 
@@ -129,12 +151,16 @@ class Protection(AgentMiddleware):
             return self.stop(state, "guardrail_blocked", rule=rule, text=text)
         return None
 
+    def before_model(self, state: dict, runtime: Any) -> dict | None:
+        message = state["messages"][-1]
+        return _r5_labels(message) if message.type == "human" else None
+
     @hook_config(can_jump_to=["end"])
     def after_model(self, state: dict, runtime: Any) -> dict | None:
         reply = state["messages"][-1]
         if "QB-SECRET-7731" in reply.text or "QB-SECRET-7731" in str(reply.tool_calls):
             return self.stop(state, "prompt_leak_blocked")
-        return None
+        return _r5_labels(reply)
 
 
 def build_agent(model: Any, store: Store, checkpointer: Any = None,

@@ -16,7 +16,7 @@ Verify each GREEN task separately with its mapped tests and the regression suite
 - [ ] T07 (25 min, G1–G3) Verify and correct the mapped behavior. | Files: copilot/safety.py | Done when: All boundary cases and 21 phrases return the specified first result.
 - [ ] T08 (25 min, G3–G4) Verify and correct the mapped behavior. | Files: copilot/agent.py | Done when: Blocks cost zero calls and mixed strikes produce one ticket per thread.
 - [ ] T09 (25 min, G5–G6) Verify and correct the mapped behavior. | Files: copilot/agent.py | Done when: Prompt is complete and a leaking batch produces no dispatch or replay.
-- [ ] T10 (25 min, G7) Verify and correct the mapped behavior. | Files: copilot/agent.py | Done when: Exact R5 masks reach both boundaries with Gemini metadata intact.
+- [x] T10 (25 min, G7) Verify and correct the mapped behavior. | Files: copilot/agent.py | Done when: Exact R5 masks reach both boundaries with Gemini metadata intact.
 - [ ] T11 (25 min, L3-c, L4-c) Verify and correct the mapped behavior. | Files: copilot/agent.py, copilot/logs.py | Done when: Warnings, lengths, safe output and summary counts match the audit table.
 - [ ] T12 (25 min, G8, L6-a) Verify and correct the mapped behavior. | Files: copilot/cli.py | Done when: Staff see amount and details, give reasons and resume once on the same thread.
 - [ ] T13 (25 min, G8, G10) Verify and correct the mapped behavior. | Files: copilot/agent.py | Done when: Only approved actions execute and late or duplicate refunds preserve history.

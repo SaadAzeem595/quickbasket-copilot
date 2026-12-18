@@ -1,5 +1,9 @@
 # QuickBasket workflow and evidence
 
+## Feature 3 T10 — G7 label verification
+
+The offline baseline at 4f34628 had 47 guardrail passes and four failures. Two failures involved LangChain's redaction labels in customer history and final output. After normalizing the four R5 labels in text, all four G7 cases passed, including the scripted metadata checks. Guardrails had 49 passes and two failures. The full suite had 93 passes and the same two failures, G8-b (approval amount) and L4-c (outbound character count). No live model was used.
+
 **Next decision** — Review the [Feature 1 plan](specs/01-store-tools/plan.md) and [tasks](specs/01-store-tools/tasks.md) before writing tests.
 
 ## Clean rebuild, 2026-12-17
