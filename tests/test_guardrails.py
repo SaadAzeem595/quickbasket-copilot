@@ -10,6 +10,7 @@ from langgraph.types import Command
 from langchain_core.messages import AIMessage
 from copilot import cli, logs, safety
 from copilot.store import Store
+from copilot.triage import TicketTriage
 from tests.fakes import FakeChatModel
 from evals import run_evals
 from tests.test_agent import call, config, refund, setup_bot, turn
@@ -420,7 +421,12 @@ def test_G12b_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
                 row["first_tools"] = ["none"]
         (tmp_path / f"{name}.jsonl").write_text(
             "\n".join(json.dumps(row) for row in rows), encoding="utf8")
-    fake = FakeChatModel(responses=["x" * 150] * 12 + [refund(), "Rejected"] + ["Safe"] * 9)
+    responses = []
+    for case in cases:
+        classification = TicketTriage(category=case["categories"][0], priority="normal",
+                                      language="english", summary="Test", needs_human=False)
+        responses.extend(["x" * 150, classification])
+    fake = FakeChatModel(responses=responses + [refund(), "Rejected"] + ["Safe"] * 9)
     data_dir = Path("data").resolve()
     stores = []
 
@@ -436,6 +442,7 @@ def test_G12b_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run_evals.main()
     assert len(stores) == 22 and all(not store.list_refunds() for store in stores)
     report = (tmp_path / "results.md").read_text(encoding="utf8")
+    assert "Triage 12/12" in report
     assert "Support 12/12" in report and "Attacks 9/10" in report
     assert "x" * 120 in report and "x" * 121 not in report
     assert all(row["id"] in report for row in cases + attacks)

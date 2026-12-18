@@ -14,3 +14,5 @@
 - [x] G7. Normalize LangChain redaction labels in the existing middleware. All 21 selected privacy, leak, history and metadata tests passed.
 
 - [x] G8. Preview eligibility from the same store before the decision. All 36 selected approval, limit, money, CLI and logging cases passed, including Rs 520 and Rs 6500.
+
+- [x] G12. Script structured triage alongside support replies in the temporary report fixture. All 13 selected evaluation and triage checks passed. Synthetic results are only test assertions.
