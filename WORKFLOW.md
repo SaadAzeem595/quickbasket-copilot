@@ -1,5 +1,13 @@
 # QuickBasket workflow and evidence
 
+## Feature 1 revision 2 — T10 baseline (2026-12-18)
+
+On `docs/readme`, R5 passed 3/3 and the store suite passed 80/80 without import substitutions. The full run passed 92 tests with 26 setup errors from denied access to pytest's default temporary directory. With a fresh `--basetemp`, all 118 passed. No masking change was needed. T10 remains open pending T09 review and a separate test commit.
+
+## Feature 1 revision 2 — T10 verification (2026-12-17)
+
+T10 remains open. T09 still requires review and a separate test commit. On `docs/readme`, normal pytest collection failed for R5 (missing LangChain) and for the regression suite (five collection errors from missing LangChain or LangGraph). With only the configuration import replaced in memory and explicit store dates, R5-a through R5-c passed (3/3) and the store suite passed (80/80). The masking implementation was unchanged. These isolated results do not establish a full regression pass.
+
 ## Documentation and verification review, 2026-12-17
 
 The user approved the README and workflow update on `docs/readme` and requested verification in spec order. The five features are present locally. Earlier rebuild checkpoints below describe previous states.

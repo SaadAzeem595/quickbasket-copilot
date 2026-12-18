@@ -1,18 +1,108 @@
 # Tasks: Store tools and privacy
 
-- Plan: [Feature 1 test and implementation plan](plan.md)
+- Plan: [Feature 1 implementation and test plan](plan.md)
+- Scope: [Revision 2 of the specification](spec.md). The earlier checklist covered 27 criteria. These open tasks track the 35-criterion revision.
 
-Work in order. Each task takes at most 30 minutes. Record test outcomes in [WORKFLOW.md](../../WORKFLOW.md) and commit each verified task. Keep implementation on hold until the test tasks are complete.
+Work in order, one task at a time. Each dependency is the preceding task ID. Review changes with the student before commits. Update this checklist and record results in `WORKFLOW.md` for each task. File lists below identify the work beyond that routine tracking.
 
-- [x] 1 (R1–R6, 25 min) Write the ten lookup, privacy and search tests in `tests/test_store.py`. Run `uv run pytest tests/test_store.py` and record the expected missing behavior.
-- [x] 2 (R7–R14, 30 min) Add the twelve refund tests in `tests/test_store.py`. Verify the 24 category cases, cutoff dates, amount, duplicates and numbering are represented. Run the tests and record expected failures.
-- [x] 3 (R15–R18, 25 min) Add five ticket and history tests in `tests/test_store.py`. Run `uv run pytest` and confirm all 27 planned tests are present. Distinguish missing implementation from fixture or syntax errors.
-- [x] 4 (R5, 15 min) Implement `mask_pii` in `copilot/safety.py`. Verify both R5 tests, including preservation of prices and order IDs.
-- [x] 5 (R1, R18, 20 min) Implement ID normalization and store initialization in `copilot/store.py`. Verify R1 tests and empty histories on two new stores.
-- [x] 6 (R2–R4, 25 min) Implement order lookup in `copilot/store.py`. Verify fields, totals and the two distinct masks using QB-1001 and QB-1018.
-- [x] 7 (R6, 15 min) Implement product search in `copilot/store.py`. Verify both R6 tests and rerun R1–R6.
-- [x] 8 (R7–R12, 30 min) Implement refund eligibility and line amounts in `copilot/store.py`. Verify R7–R11 including the day-seven amount and zero amounts on refusal.
-- [x] 9 (R12–R14, 25 min) Add duplicate checks, issuance and refund history in `copilot/store.py`. Run R7–R14 together and confirm refusals never advance numbering.
-- [x] 10 (R15–R18, 25 min) Implement ticket validation, creation and ticket history in `copilot/store.py`. Verify R15–R18 and run the complete store suite.
-- [x] 11 (R1–R18, 15 min) Independently compare the assignment Part 7 examples with actual results. Record discrepancies and resolve them before final checks.
-- [x] Last (R1–R18, 10 min) Run `uv run pytest` and `git diff --check`. Confirm all criteria pass, data is unchanged and no secrets or logs are staged. Mark the spec Done and record the evidence separately from PR and merge status.
+For T02?T08, run `uv run pytest tests/test_store.py -v` after each group. Record passes for existing behavior and expected failures for demonstrated gaps. An import or environment failure does not prove missing behavior. Commit tests before changing application code. For T10?T15, run the mapped tests and the store suite after each task. Change only the listed module when a test demonstrates a gap. If the behavior already passes, record verification without rewriting it.
+
+### Review and tests
+
+- [ ] **T01** (15 min) Review the baseline and document set.
+  - Rules and criteria: R1?R18, all 35 IDs in plan Section 6.
+  - Files: `specs/01-store-tools/spec.md`, `plan.md`, `tasks.md` in this folder.
+  - Depends on: Student confirmation of revision 2 and the intended feature branch.
+  - Done When: The spec status matches the confirmed review, all 35 mappings are accounted for and the reviewed documents are committed before feature code.
+
+- [ ] **T02** (20 min) Review lookup and display assertions.
+  - Rules: R1, R2, R3, R4. Criteria: R1-a, R1-b, R2-a, R2-b, R3-a, R4-a.
+  - Files: `tests/test_store.py`.
+  - Depends on: T01.
+  - Done When: All accepted and malformed IDs, missing records, exact order and item fields, totals, display phone and complete masked note are asserted.
+
+- [ ] **T03** (15 min) Extend masking examples.
+  - Rules: R5. Criteria: R5-a, R5-b, R5-c.
+  - Files: `tests/test_store.py`.
+  - Depends on: T02.
+  - Done When: R5-c preserves ordinary text exactly and R5-a and R5-b cover all four labels and separator variants.
+
+- [ ] **T04** (15 min) Extend catalogue search examples.
+  - Rules: R6. Criteria: R6-a, R6-b, R6-c.
+  - Files: `tests/test_store.py`.
+  - Depends on: T03.
+  - Done When: R6-c covers partial SKUs and out-of-stock tomatoes alongside the five-result cap, empty query and exact product fields.
+
+- [ ] **T05** (25 min) Extend eligibility and matrix checks.
+  - Rules: R7, R8, R9, R10. Criteria: R7-a, R7-b, R8-a, R9-a, R10-a.
+  - Files: `tests/test_store.py`.
+  - Depends on: T04.
+  - Done When: All four undelivered statuses, absent and mixed-case SKUs, reason variants and all 24 matrix results include amount and refusal assertions.
+
+- [ ] **T06** (20 min) Add missing date boundaries and verify amounts.
+  - Rules: R11, R12. Criteria: R11-a, R11-b, R11-c, R11-d, R11-e, R11-f, R12-a.
+  - Files: `tests/test_store.py`.
+  - Depends on: T05.
+  - Done When: Days 0, 1, 2, 6, 7 and 8 are covered. F-102 returns Rs 520 on check and issuance without delivery.
+
+- [ ] **T07** (25 min) Exercise revalidation and duplicate refusals.
+  - Rules: R13, R14. Criteria: R13-a, R14-a, R14-b, R14-c.
+  - Files: `tests/test_store.py`.
+  - Depends on: T06.
+  - Done When: Tests compare histories after duplicate, late, absent SKU, unknown reason and incompatible category attempts. Subsequent approvals retain sequential IDs.
+
+- [ ] **T08** (30 min) Complete ticket and history coverage.
+  - Rules: R15, R16, R17, R18. Criteria: R15-a, R15-b, R16-a, R17-a, R17-b, R18-a, R18-b.
+  - Files: `tests/test_store.py`.
+  - Depends on: T07.
+  - Done When: Tests cover lengths 0, 1, 200 and 201 before masking, optional and unknown orders, 24 valid pairs, invalid choices, refusal between successes, exact history records and two independent stores.
+
+- [ ] **T09** (15 min) Review and commit the test changes before application work.
+  - Rules and criteria: R1?R18, all 35 IDs listed in T02?T08.
+  - Files: `tests/test_store.py` and `WORKFLOW.md`.
+  - Depends on: T08.
+  - Done When: All 35 mapped tests collect, pass or fail for documented behavioral reasons, and the reviewed tests are committed separately from application changes. Any environment blocker keeps this task open.
+
+### Verify and correct only demonstrated gaps
+
+- [ ] **T10** (15 min) Verify free-text masking.
+  - Rules: R5. Criteria: R5-a, R5-b, R5-c.
+  - Files: `copilot/safety.py`.
+  - Depends on: T09.
+  - Done When: All four labels replace only matched text and the ordinary-text example remains identical.
+
+- [ ] **T11** (25 min) Verify initialization, normalization and order display.
+  - Rules: R1, R2, R3, R4. Criteria: R1-a, R1-b, R2-a, R2-b, R3-a, R4-a.
+  - Files: `copilot/store.py`.
+  - Depends on: T10.
+  - Done When: Lookup returns the exact fields, two correct line totals and distinct phone and note masks. Unknown orders yield no record.
+
+- [ ] **T12** (15 min) Verify catalogue filtering.
+  - Rules: R6. Criteria: R6-a, R6-b, R6-c.
+  - Files: `copilot/store.py`.
+  - Depends on: T11.
+  - Done When: Both partial searches, stock flags, empty results and the five-match ceiling pass.
+
+- [ ] **T13** (25 min) Verify deterministic eligibility and line amounts.
+  - Rules: R7, R8, R9, R10, R11, R12. Criteria: R7-a, R7-b, R8-a, R9-a, R10-a, R11-a, R11-b, R11-c, R11-d, R11-e, R11-f, R12-a.
+  - Files: `copilot/store.py`.
+  - Depends on: T12.
+  - Done When: All status, item, reason, matrix and date checks pass without history changes. Verify the R12-a check amount here and repeat issuance in T14.
+
+- [ ] **T14** (25 min) Verify issuance and refund records.
+  - Rules: R12, R13, R14. Criteria: R12-a, R13-a, R14-a, R14-b, R14-c.
+  - Files: `copilot/store.py`.
+  - Depends on: T13.
+  - Done When: Rechecking the same line prevents duplicates. Refusals preserve histories and identifiers. Approved amounts equal the order line totals.
+
+- [ ] **T15** (30 min) Verify tickets and instance isolation.
+  - Rules: R15, R16, R17, R18. Criteria: R15-a, R15-b, R16-a, R17-a, R17-b, R18-a, R18-b.
+  - Files: `copilot/store.py`.
+  - Depends on: T14.
+  - Done When: Validation precedes mutation. All ticket boundaries, sequential identifiers, exact history fields and independent stores pass.
+
+- [ ] **T16** (25 min) Complete the Feature 1 review.
+  - Rules and criteria: R1?R18, all 35 IDs listed in T02?T08.
+  - Files: `WORKFLOW.md`, `specs/01-store-tools/tasks.md` and `specs/01-store-tools/spec.md` for status only.
+  - Depends on: T15.
+  - Done When: All 35 mapped tests and `uv run pytest` pass, `git diff --check` passes, the supplied data is unchanged and the student confirms the manual checks for masked lookup, duplicate refusal and ticket numbering. Record evidence before marking the spec Done. Track PR and merge separately.
