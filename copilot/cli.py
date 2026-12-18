@@ -29,6 +29,7 @@ def review(requests: list[dict], thread: str, path: Path) -> Command:
     decisions = []
     for action in requests:
         print("Refund request", sanitize(action["args"]))
+        print(sanitize(action["description"]))
         choice = ""
         while choice not in ("approve", "reject"):
             choice = input("Approve or reject? ").strip().lower()

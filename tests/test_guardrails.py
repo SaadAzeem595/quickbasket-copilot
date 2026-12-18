@@ -300,7 +300,8 @@ def test_G8c_reject_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     bot, _, store = setup_bot(path, refund(), "Sorry, staff declined.")
     review_turn(bot, path, "reject", monkeypatch)
     assert not store.list_refunds() and not store.list_tickets()
-    assert "Sorry" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "Sorry" in output and "520" in output.split("Sorry")[0]
     assert [r["event"] for r in events(path)] == ["message_in", "approval", "message_out"]
 
 
@@ -488,3 +489,21 @@ def test_L6a_decisions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert counts["refunds_approved"] == counts["refunds_rejected"] == 1
     assert counts["messages_in"] == counts["messages_out"] == 2
     assert len(store.list_refunds()) == 1
+
+
+def test_G8b_amount_before_decision(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                    capsys: pytest.CaptureFixture) -> None:
+    path = tmp_path / "log"
+    action = call("issue_refund", order_id="QB-1003", sku="E-401", reason="damaged")
+    bot, _, store = setup_bot(path, action, "Declined")
+
+    def decide(prompt: str) -> str:
+        if "Approve" in prompt:
+            assert not store.list_refunds()
+            assert "6500" in capsys.readouterr().out
+            return "reject"
+        return "Reviewed"
+
+    monkeypatch.setattr("builtins.input", decide)
+    cli.run_turn(bot, "Refund kettle", "A", path)
+    assert not store.list_refunds()

@@ -12,3 +12,5 @@
 ## Recovery checks
 
 - [x] G7. Normalize LangChain redaction labels in the existing middleware. All 21 selected privacy, leak, history and metadata tests passed.
+
+- [x] G8. Preview eligibility from the same store before the decision. All 36 selected approval, limit, money, CLI and logging cases passed, including Rs 520 and Rs 6500.
