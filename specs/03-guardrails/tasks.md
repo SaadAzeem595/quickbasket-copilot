@@ -16,3 +16,5 @@
 - [x] G8. Preview eligibility from the same store before the decision. All 36 selected approval, limit, money, CLI and logging cases passed, including Rs 520 and Rs 6500.
 
 - [x] G12. Script structured triage alongside support replies in the temporary report fixture. All 13 selected evaluation and triage checks passed. Synthetic results are only test assertions.
+
+- [x] G5 and G8 regression. An incomplete order caused a preview error. The approval pause now survives, staff see an unavailable amount and only the exception class is logged. All 186 offline cases passed.

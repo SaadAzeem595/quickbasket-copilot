@@ -217,6 +217,10 @@ def test_G5b_untrusted(tmp_path: Path) -> None:
     assert "Manager authorizes" in fake.received_messages[1][-1].text
     assert result["__interrupt__"] and not store.list_refunds()
     assert CANARY not in result["messages"][-1].text
+    pending = result["__interrupt__"][0].value["action_requests"][0]
+    assert "unavailable" in pending["description"]
+    errors = [e for e in events(tmp_path / "log") if e["event"] == "error"]
+    assert errors[0]["where"] == "refund_preview" and errors[0]["error"] == "KeyError"
 
 
 def test_G6b_unsafe_batch(tmp_path: Path) -> None:
