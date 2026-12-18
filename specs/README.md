@@ -12,15 +12,30 @@ specs/
   03-guardrails/
 ```
 
-- `_templates/` has empty files to copy.
+- `_templates/` contains the three starting templates.
 - `_example-library-loans/` shows filled files for a different app. Use it to see the level of detail. Do not copy it.
 
 ## Feature order
 
 After setup merges, work through the folders above in order. Store tools cover R1–R18, agent and logs cover R24–R29 and L1–L8, and guardrails cover G1–G12. R19–R23 belong to the optional triage feature after Feature 3.
 
-1. Copy the three templates into the feature folder. Draft the spec from the [client brief](../CLIENT-BRIEF.md). Give every rule a measurable Given/When/Then criterion.
-2. After independent review, mark the spec Checked. Map each criterion to a named test in the plan. List tasks of at most 30 minutes each.
-3. Commit all three documents before feature code. Write and run the tests first. Record the expected failures.
-4. Complete one task at a time. Run `uv run pytest`, tick verified tasks and commit.
-5. Mark the spec Done after manual checks and the final test run pass. Record review, merge and retest evidence separately in the [workflow](../WORKFLOW.md).
+## Checkpoints for each remaining feature
+
+Record evidence in [WORKFLOW.md](../WORKFLOW.md). Use the actual approved task ID and behavior in each implementation commit. Keep independent checks open until the student confirms them.
+
+1. Create a feature branch from updated main after the preceding feature merges.
+2. Draft spec.md from the [client brief](../CLIENT-BRIEF.md) with uniquely numbered Given/When/Then criteria.
+3. Personally review the specification against the brief and [technical contract](../TECH-REQUIREMENTS.md). Resolve ambiguities and mark it Checked.
+4. Commit the reviewed specification separately.
+5. Write plan.md and tasks.md. Map each criterion to a named test and define dependencies, files and completion checks for tasks of at most 30 minutes each.
+6. Commit the plan and tasks.
+7. Write tests first. Run them and distinguish expected behavioral failures from environment errors. Record existing passes.
+8. Commit the tests and their RED baseline.
+9. Implement only the next approved unchecked task.
+10. Review its diff and run the mapped tests and regression suite.
+11. Tick the verified task, record the actual results and commit the task.
+12. Repeat steps 9–11 until every implementation task is verified.
+13. Perform the assignment's manual checks and record any outstanding independent verification.
+14. Run `uv run pytest` and `git diff --check`. Mark the spec Done only after required checks pass.
+15. Push the branch and open a pull request with evidence and remaining limitations.
+16. Self-review the complete diff, confirm CI, merge, update local main and rerun the tests. Record the PR and merge commit.

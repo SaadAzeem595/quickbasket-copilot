@@ -4,7 +4,17 @@ QuickBasket staff in Karachi can use this LangChain 1.x copilot to look up order
 
 ## Features and verification
 
-The latest local review passed 38 isolated checks. The last recorded full run passed 64 tests before the GitHub workflow test was added. See [the verification record](WORKFLOW.md) for the environment limits and pending checks.
+The project uses a [16-step feature workflow](specs/README.md#checkpoints-for-each-remaining-feature). The following results were recorded on separate local checkouts on 18 December 2026. The combined changes still need a regression run after integration.
+
+| Checkout | Last recorded offline result | Open work |
+|---|---|---|
+| docs/readme working tree | 118 passed with a fresh pytest temporary directory | Review the uncommitted Feature 1 revision and setup changes. |
+| feature/02-agent-logs at c676311 | 69 passed, 4 failed | Record outbound character counts and reconcile the deferred guardrail test with the exact G3 wording. |
+| feature/03-guardrails at 4f34628 | 91 passed, 4 failed | Correct R5 placeholder labels in both directions, show the refund amount before approval and log outbound character counts. |
+
+### Earlier isolated checks
+
+These checks covered selected behaviors. See the [verification record](WORKFLOW.md) for their scope.
 
 | Spec | What staff can do | Isolated checks passed |
 | --- | --- | ---: |
