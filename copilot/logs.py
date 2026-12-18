@@ -15,7 +15,7 @@ def sanitize(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return [sanitize(v) for v in value]
     if isinstance(value, str):
-        for name in ("GOOGLE_API_KEY", "GEMINI_API_KEY", "LANGSMITH_API_KEY"):
+        for name in ("GROQ_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY", "LANGSMITH_API_KEY"):
             secret = os.getenv(name)
             if secret:
                 value = value.replace(secret, "[REDACTED]")

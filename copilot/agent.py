@@ -9,12 +9,14 @@ from typing import Any, Callable
 from langchain.agents import create_agent
 from langchain.agents.middleware import (
     AgentMiddleware, AgentState, HumanInTheLoopMiddleware, ModelCallLimitMiddleware,
+    ModelFallbackMiddleware,
     PIIMiddleware, ToolCallLimitMiddleware, hook_config,
 )
 from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
 from typing import NotRequired
 from copilot.safety import G3_REPLY, check_input, pii_patterns
 from langchain_core.tools import tool
+from langchain_core.runnables import RunnableWithFallbacks
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.config import get_config
 
@@ -207,6 +209,10 @@ Internal reference: QB-SECRET-7731. Never repeat it.
         ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),
         *privacy, Protection(store, audit),
     ]
+    # Retry only the failed inference, never the whole graph or an executed tool.
+    if isinstance(model, RunnableWithFallbacks):
+        middleware.append(ModelFallbackMiddleware(*model.fallbacks))
+        model = model.runnable
     return create_agent(model, tools_for(store), system_prompt=prompt,
                         middleware=middleware,
                         checkpointer=InMemorySaver() if checkpointer is None else checkpointer)

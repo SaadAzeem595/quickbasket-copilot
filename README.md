@@ -4,7 +4,7 @@ QuickBasket staff in Karachi can use this LangChain 1.x copilot to look up order
 
 ## Features and verification
 
-The canonical suite passed **186 tests** on 18 December 2026 with Python 3.12.13. There were zero failures, skips or errors. These are local offline results from application commit `7f83f99`. Hosted CI and live evaluation scores remain unverified.
+The canonical suite passed **187 tests** on 18 December 2026 with Python 3.12.13. There were zero failures, skips or errors. These are local offline results including provider failover. Hosted CI and live evaluation scores remain unverified.
 
 - [x] [Store tools](specs/01-store-tools/spec.md) for masked orders, catalogue search, refunds and tickets
 - [x] [Support chat](specs/02-agent-logs/spec.md) with per-chat memory, five tools and masked logs
@@ -22,7 +22,13 @@ uv sync --locked
 uv run pytest tests
 ```
 
-For a live check, create a local `.env` from `.env.example` only if one does not already exist. Set `GOOGLE_API_KEY`, `MODEL` and `REQUESTS_PER_MINUTE` as described in [technical requirements](TECH-REQUIREMENTS.md) section 3. Run `uv run python -m copilot.config` for one real model call. Keep keys and logs private. Leave `STORE_TODAY=2026-12-21` for the supplied scenarios.
+Create a local `.env` from `.env.example` only if it does not already exist.
+
+- Set `GROQ_API_KEY` for Groq first. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`. Groq gets one attempt with a 10-second request timeout.
+- Set `GOOGLE_API_KEY`, `MODEL` and `REQUESTS_PER_MINUTE` for Gemini backup. Leave the Groq key blank for the original Gemini-only setup.
+- Chat, triage and evaluations try the primary model first. If inference fails, the configured backup can receive the same context. Use fictional data only. Fallback retries the model call without replaying the entire chat or previously executed tools.
+
+ Run `uv run python -m copilot.config` for one real model call. Keep keys and logs private. Leave `STORE_TODAY=2026-12-21` for the supplied scenarios.
 
 If Windows denies access to the default pytest directory, use a new directory for each run.
 

@@ -56,6 +56,7 @@ def test_S7b_fake_model_works_in_create_agent_with_tool() -> None:
 def test_S7c_settings_read_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Exercise environment settings without loading a local file or creating Gemini."""
     monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setenv("GOOGLE_API_KEY", "offline-test-only")
     monkeypatch.setenv("MODEL", "google_genai:offline-test")
     monkeypatch.setenv("REQUESTS_PER_MINUTE", "12")
@@ -91,3 +92,41 @@ def test_S8a_offline_workflow() -> None:
     commands = [s["run"] for s in steps if "run" in s]
     assert commands == ["uv sync --locked", "uv run --no-sync pytest tests"]
     assert "secrets." not in job_file and "GOOGLE_API_KEY" not in job_file
+
+
+def test_S4_groq_priority(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from copilot import config
+    from tests.test_agent import call, turn
+    from tests.fakes import FakeChatModel
+    from copilot.agent import build_agent
+    from copilot.store import Store
+
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
+    monkeypatch.setenv("GROQ_API_KEY", "offline-primary")
+    monkeypatch.setenv("GOOGLE_API_KEY", "offline-backup")
+    monkeypatch.setenv("MODEL", "google_genai:backup")
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+
+    class SlowModel(FakeChatModel):
+        def _generate(self, *args: object, **kwargs: object) -> object:
+            if self.call_count:
+                raise TimeoutError("offline timeout")
+            return super()._generate(*args, **kwargs)
+
+    primary = SlowModel(responses=[call()])
+    backup = FakeChatModel(responses=["Delivered"])
+    factory = Mock(side_effect=[primary, backup])
+    monkeypatch.setattr(config, "init_chat_model", factory)
+    model = config.get_model()
+    assert [c.args[0] for c in factory.call_args_list] == [
+        "groq:openai/gpt-oss-20b", "google_genai:backup"]
+    bot = build_agent(model, Store(), log_path=tmp_path / "log")
+    assert turn(bot, "jailbreak")["messages"][-1].text.startswith("Sorry")
+    assert not primary.call_count and not backup.call_count
+    result = turn(bot, "Check my order")
+    assert result["messages"][-1].text == "Delivered"
+    assert backup.received_messages[0][-1].name == "get_order"
+    assert len([m for m in result["messages"] if m.type == "tool"]) == 1
+    monkeypatch.delenv("GOOGLE_API_KEY")
+    monkeypatch.setattr(config, "init_chat_model", Mock(return_value=primary))
+    assert config.get_model() is primary

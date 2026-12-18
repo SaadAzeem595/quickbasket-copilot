@@ -198,3 +198,7 @@ S7c now checks a date different from the default. Offline pytest collected only 
 The application baseline passed 118 tests. Feature 2 passed 69 with 4 failures and Feature 3 passed 93 with 2 failures. Combining their expanded agent, logging and guardrail tests against the application produced 176 passes and 9 failures. The tests under tests/ on the recovery branch are authoritative.
 
 Section 6 requires chars only for message_in. Outbound tests still check masked text and the 500-character limit. The blocked response assertion now includes ?your QuickBasket orders? exactly as G3 requires. These corrections leave the production logging contract and refusal unchanged.
+
+## Groq-first routing
+
+The optional Groq key enables GPT-OSS 20B with Gemini as backup. A simulated timeout after get_order preserved the tool result without repeating the lookup. A blocked message reached neither model. Both provider clients and structured routing initialized with dummy credentials. Live provider availability, latency and scores remain unverified.

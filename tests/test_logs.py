@@ -86,14 +86,15 @@ def test_L3c_blocks(tmp_path: Path) -> None:
 def test_L4a_privacy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = tmp_path / "log"
     monkeypatch.setenv("GOOGLE_API_KEY", "dummy-test-secret")
-    args = {"name@example.com": [{"x": ["03001234567 dummy-test-secret",
+    monkeypatch.setenv("GROQ_API_KEY", "dummy-groq-secret")
+    args = {"name@example.com": [{"x": ["03001234567 dummy-test-secret dummy-groq-secret",
                                          "12345-1234567-1", "1111 2222 3333 4444"]}]}
     row = logs.log_event(path, "message_in", text="a" * 600, chars=600, args=args)
     assert [row] == events(path)
     assert len(row["text"]) == 500
     values = row["args"]["[EMAIL]"][0]["x"]
     assert "[PHONE]" in values[0] and values[1:] == ["[CNIC]", "[CARD]"]
-    for raw in ("name@example.com", "03001234567", "dummy-test-secret",
+    for raw in ("name@example.com", "03001234567", "dummy-test-secret", "dummy-groq-secret",
                 "12345-1234567-1", "1111 2222 3333 4444"):
         assert raw not in str(row) and raw not in path.read_text(encoding="utf8")
 

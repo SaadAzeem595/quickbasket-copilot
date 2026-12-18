@@ -7,6 +7,7 @@ import sys
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
+from langchain_core.runnables import RunnableWithFallbacks
 from langchain_core.rate_limiters import InMemoryRateLimiter
 
 
@@ -20,7 +21,7 @@ def store_today() -> str:
     return os.getenv("STORE_TODAY", "2026-12-21").strip() or "2026-12-21"
 
 
-def get_model() -> BaseChatModel:
+def get_model() -> BaseChatModel | RunnableWithFallbacks:
     """Create and return the configured chat model with rate limiting and retries.
 
     Does not set temperature so Gemini 3 models keep their default.
@@ -28,6 +29,16 @@ def get_model() -> BaseChatModel:
     load_dotenv()
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     model_name = os.getenv("MODEL", "").strip()
+
+    primary = None
+    if os.getenv("GROQ_API_KEY", "").strip():
+        name = os.getenv("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
+        primary = init_chat_model(
+            "groq:" + name.removeprefix("groq:"), timeout=10, max_retries=0,
+            reasoning_effort="low" if "gpt-oss" in name else None,
+        )
+        if not api_key or not model_name:
+            return primary
 
     if not api_key:
         raise _ConfigurationError(
@@ -52,17 +63,20 @@ def get_model() -> BaseChatModel:
         max_bucket_size=1,
     )
 
-    return init_chat_model(
+    gemini = init_chat_model(
         model_name,
         rate_limiter=rate_limiter,
         max_retries=3,
     )
+    return primary.with_fallbacks([gemini]) if primary is not None else gemini
 
 
 if __name__ == "__main__":
     try:
         model = get_model()
         response = model.invoke("Say hello in one short sentence.")
+        metadata = response.response_metadata
+        print("Responding model:", metadata.get("model_name") or metadata.get("model", "unknown"))
         print(response.content)
     except _ConfigurationError as exc:
         print(exc, file=sys.stderr)
