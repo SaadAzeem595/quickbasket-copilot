@@ -204,3 +204,4 @@ Section 6 requires chars only for message_in. Outbound tests still check masked 
 The optional Groq key enables GPT-OSS 20B with Gemini as backup. A simulated timeout after get_order preserved the tool result without repeating the lookup. A blocked message reached neither model. Both provider clients and structured routing initialized with dummy credentials. Live provider availability, latency and scores remain unverified.
 2026-12-21 | Phase 2 help search | Base 42d98f3. Default pytest temp permissions caused 84 setup errors. With --basetemp=.pytest_tmp/p2base01 all 187 passed offline. Phase 2 contract and corpus pending.
 2026-12-21 | K6/K7 selection | Missing copilot.rag reproduced first. 190 passed offline with --basetemp=.pytest_tmp/p2green01. Live retrieval pending.
+2026-12-21 | K3 | Two tests failed before adding get_embeddings. 192 passed offline with --basetemp=.pytest_tmp/p2green02. Actual vector length still needs a live check.

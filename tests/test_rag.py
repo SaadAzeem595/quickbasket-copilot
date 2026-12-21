@@ -21,3 +21,34 @@ def test_K7_cutoff_is_inclusive() -> None:
 def test_K7_no_evidence() -> None:
     assert select_chunks([], 0.7) == []
     assert select_chunks([(Document(page_content="Unrelated"), 0.1)], 0.7) == []
+
+
+def test_K3_embedding_configuration() -> None:
+    from unittest.mock import patch
+
+    from copilot import config
+
+    with (
+        patch.object(config, "load_dotenv"),
+        patch.dict(config.os.environ, {"GOOGLE_API_KEY": "dummy"}, clear=True),
+        patch("langchain_google_genai.GoogleGenerativeAIEmbeddings") as factory,
+    ):
+        assert config.get_embeddings() is factory.return_value
+        factory.assert_called_once_with(
+            model="gemini-embedding-001", output_dimensionality=768, google_api_key="dummy"
+        )
+
+
+def test_K3_missing_key() -> None:
+    from unittest.mock import patch
+
+    import pytest
+
+    from copilot import config
+
+    with (
+        patch.object(config, "load_dotenv"),
+        patch.dict(config.os.environ, {}, clear=True),
+        pytest.raises(ValueError, match="GOOGLE_API_KEY"),
+    ):
+        config.get_embeddings()

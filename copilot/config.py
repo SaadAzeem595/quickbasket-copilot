@@ -6,6 +6,7 @@ import sys
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
+from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import RunnableWithFallbacks
 from langchain_core.rate_limiters import InMemoryRateLimiter
@@ -19,6 +20,19 @@ def store_today() -> str:
     """Return the configured STORE_TODAY date string (default: 2026-12-21)."""
     load_dotenv()
     return os.getenv("STORE_TODAY", "2026-12-21").strip() or "2026-12-21"
+
+
+def get_embeddings() -> Embeddings:
+    """Use the same embedding space for help pages and customer questions."""
+    from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+    load_dotenv()
+    key = os.getenv("GOOGLE_API_KEY", "").strip()
+    if not key:
+        raise _ConfigurationError("Set GOOGLE_API_KEY for help search.")
+    return GoogleGenerativeAIEmbeddings(
+        model="gemini-embedding-001", output_dimensionality=768, google_api_key=key
+    )
 
 
 def get_model() -> BaseChatModel | RunnableWithFallbacks:
