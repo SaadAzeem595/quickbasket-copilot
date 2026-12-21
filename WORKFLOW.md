@@ -202,3 +202,4 @@ Section 6 requires chars only for message_in. Outbound tests still check masked 
 ## Groq-first routing
 
 The optional Groq key enables GPT-OSS 20B with Gemini as backup. A simulated timeout after get_order preserved the tool result without repeating the lookup. A blocked message reached neither model. Both provider clients and structured routing initialized with dummy credentials. Live provider availability, latency and scores remain unverified.
+2026-12-21 | Phase 2 help search | Base 42d98f3. Default pytest temp permissions caused 84 setup errors. With --basetemp=.pytest_tmp/p2base01 all 187 passed offline. Phase 2 contract and corpus pending.
