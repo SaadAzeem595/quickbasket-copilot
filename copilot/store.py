@@ -2,6 +2,9 @@
 
 import json
 import re
+import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager, nullcontext
 from datetime import date
 from pathlib import Path
 
@@ -24,11 +27,44 @@ class Store:
         self._products = {row["sku"]: row for row in products}
         self._tickets: list[dict] = []
         self._refunds: list[dict] = []
+        self._path: Path | None = None
+
+    @classmethod
+    def _open_sqlite(cls, path: Path, *, today: str | None = None) -> "Store":
+        """Internal Stage A storage for existing Phase 1 records only."""
+        store = cls(today=today)
+        store._path = path.resolve()
+        with store._database(write=True) as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS tickets (
+                ticket_id TEXT PRIMARY KEY, summary TEXT, category TEXT,
+                priority TEXT, order_id TEXT)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS refunds (
+                refund_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, sku TEXT NOT NULL,
+                reason TEXT, amount INTEGER, UNIQUE(order_id, sku))""")
+        return store
+
+    @contextmanager
+    def _database(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+        assert self._path is not None
+        try:
+            with closing(sqlite3.connect(self._path)) as db, db:
+                db.row_factory = sqlite3.Row
+                if write:
+                    db.execute("BEGIN IMMEDIATE")
+                yield db
+        except sqlite3.Error:
+            raise RuntimeError("Store database unavailable.") from None
 
     def list_tickets(self) -> list[dict]:
+        if self._path is not None:
+            with self._database() as db:
+                return [dict(row) for row in db.execute("SELECT * FROM tickets ORDER BY rowid")]
         return [row.copy() for row in self._tickets]
 
     def list_refunds(self) -> list[dict]:
+        if self._path is not None:
+            with self._database() as db:
+                return [dict(row) for row in db.execute("SELECT * FROM refunds ORDER BY rowid")]
         return [row.copy() for row in self._refunds]
 
     def get_order(self, order_id: str) -> dict | None:
@@ -57,6 +93,11 @@ class Store:
         return "_".join(reason.lower().replace("-", " ").split())
 
     def check_refund(self, order_id: str, sku: str, reason: str) -> dict:
+        with self._database() if self._path else nullcontext() as db:
+            return self._check_refund(order_id, sku, reason, db)
+
+    def _check_refund(self, order_id: str, sku: str, reason: str,
+                      db: sqlite3.Connection | None) -> dict:
         def refuse(message: str) -> dict:
             return dict(eligible=False, amount=0, message=message)
 
@@ -79,19 +120,33 @@ class Store:
         age = (self.today - date.fromisoformat(order["delivered_on"])).days
         if not 0 <= age <= (1 if category == "fresh" else 7):
             return refuse("Outside the refund period.")
-        if any(r["order_id"] == order["order_id"] and r["sku"] == item["sku"]
-               for r in self._refunds):
+        key = (order["order_id"], item["sku"])
+        if db is None:
+            duplicate = any((r["order_id"], r["sku"]) == key for r in self._refunds)
+        else:
+            duplicate = db.execute("SELECT 1 FROM refunds WHERE order_id=? AND sku=?",
+                                   key).fetchone() is not None
+        if duplicate:
             return refuse("Already refunded.")
         return dict(eligible=True, amount=item["line_total"], message="Eligible for refund.")
 
     def issue_refund(self, order_id: str, sku: str, reason: str) -> dict:
-        check = self.check_refund(order_id, sku, reason)
-        if not check["eligible"]:
-            return dict(ok=False, error=check["message"])
-        number = f"RF-{len(self._refunds)+1:04d}"
-        self._refunds.append(dict(refund_id=number, order_id=normalize_order_id(order_id),
-                                  sku=sku.strip().upper(), reason=self._reason(reason),
-                                  amount=check["amount"]))
+        # Acquire the writer lock before rechecking eligibility and allocating an ID.
+        with self._database(write=True) if self._path else nullcontext() as db:
+            check = self._check_refund(order_id, sku, reason, db)
+            if not check["eligible"]:
+                return dict(ok=False, error=check["message"])
+            count = (len(self._refunds) if db is None else
+                     db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0])
+            number = f"RF-{count+1:04d}"
+            record = dict(refund_id=number, order_id=normalize_order_id(order_id),
+                          sku=sku.strip().upper(), reason=self._reason(reason),
+                          amount=check["amount"])
+            if db is None:
+                self._refunds.append(record)
+            else:
+                db.execute("""INSERT INTO refunds (refund_id, order_id, sku, reason, amount)
+                              VALUES (:refund_id, :order_id, :sku, :reason, :amount)""", record)
         return dict(ok=True, refund_id=number, amount=check["amount"])
 
     def create_ticket(self, summary: str, category: str, priority: str,
@@ -107,7 +162,16 @@ class Store:
             order_id = normalize_order_id(order_id)
             if order_id not in self._orders:
                 return dict(ok=False, error="Unknown order.")
-        number = f"T-{len(self._tickets)+1:04d}"
-        self._tickets.append(dict(ticket_id=number, summary=mask_pii(summary),
-                                  category=category, priority=priority, order_id=order_id))
+        record = dict(summary=mask_pii(summary), category=category, priority=priority,
+                      order_id=order_id)
+        if self._path is None:
+            number = f"T-{len(self._tickets)+1:04d}"
+            self._tickets.append(dict(ticket_id=number, **record))
+        else:
+            with self._database(write=True) as db:
+                count = db.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+                number = f"T-{count+1:04d}"
+                db.execute("""INSERT INTO tickets (ticket_id, summary, category, priority, order_id)
+                              VALUES (:ticket_id, :summary, :category, :priority, :order_id)""",
+                           dict(ticket_id=number, **record))
         return dict(ok=True, ticket_id=number)

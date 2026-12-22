@@ -333,3 +333,44 @@ Gemini compatibility at 768 dimensions were verified with temporary pages.
 The proposed local checkpoint preserves Feature 4 separately from the starter
 main. If approved, branch Feature 5 from that exact checkpoint. Keep official
 corpus ingestion, E1/E2 and independent review open on Feature 4.
+
+## Feature 4 checkpoint and Feature 5 planning
+
+The owner approved a local checkpoint and branching before merge. Commit
+`97a0b3f84b5b9490aad6e8f2378b7918a82704aa` preserves the 13 reviewed files.
+The staged secret scan and whitespace check passed. Both feature branches
+pointed to the same verified tree at branch creation with Phase 1 ancestor `42d98f3`.
+Feature 4 remains technically accepted and officially blocked.
+
+The provisional [Feature 5 plan](specs/phase2-05-tickets-refunds/plan.md)
+awaits review. No Feature 5 code or planning commit was authorized. The earlier
+221-test result belongs to Feature 4. No application tests were rerun for this
+documentation-only planning step.
+
+### Checkpoint recheck and planning review
+
+Verified both local feature refs still point to 97a0b3f. The offline rerun
+with uv run --locked --offline --no-sync pytest -q tests, a fresh temporary
+base and the cache provider disabled passed 221 tests. This covers existing
+behavior only. Clarified G4, G9, K7 and missing contract coverage in the
+drafts. Feature 5 implementation awaits approval.
+
+### Feature 5 Stage A verification
+
+Owner approved planning and independent persistence work without commits.
+Baseline 97a0b3f. No existing SQLite utility was found. Kept the public
+Store constructor and customer workflow unchanged. Used Phase 1 history
+fields only, explicit temporary files and transactional writes.
+
+Ran uv run --offline --no-sync pytest -q -p no:cacheprovider with a unique
+--basetemp under .pytest_tmp and --tb=line for each run.
+
+- tests/test_persistence.py initially failed twice for missing SQLite support.
+- tests/test_persistence.py tests/test_store.py passed 82 after ticket support.
+- tests/test_persistence.py then failed three new refund tests for missing
+  history, duplicate success and missing rollback support.
+- tests/test_persistence.py tests/test_store.py passed 85 after refund support.
+- tests passed 226 including all 221 existing cases. No live Pinecone run.
+
+Contract-dependent work and independent acceptance remain pending. See the
+prioritized issues in specs/phase2-05-tickets-refunds/plan.md.
