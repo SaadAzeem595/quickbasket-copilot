@@ -12,5 +12,6 @@ __pycache__/
 
 # Logs from running the copilot
 logs/
+qdrant_data/
 
 .DS_Store

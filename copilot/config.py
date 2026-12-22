@@ -3,6 +3,13 @@
 import math
 import os
 import sys
+from contextlib import closing
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pinecone import Index
+    from copilot.rag import DocumentIndex
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
@@ -33,6 +40,64 @@ def get_embeddings() -> Embeddings:
     return GoogleGenerativeAIEmbeddings(
         model="gemini-embedding-001", output_dimensionality=768, google_api_key=key
     )
+
+
+def get_pinecone() -> "Index | DocumentIndex":
+    """Open only an explicitly configured, compatible existing index."""
+    from pinecone import Pinecone
+
+    load_dotenv()
+    key = (os.getenv("PINECONE_API_KEY") or os.getenv("Pinecone_API_KEY", "")).strip()
+    name = os.getenv("PINECONE_INDEX", "").strip() or os.getenv("PINECONE_INDEX_NAME", "").strip()
+    if not key or not name:
+        raise _ConfigurationError("Set PINECONE_API_KEY and PINECONE_INDEX.")
+    pc = Pinecone(api_key=key)
+    info = pc.describe_index(name)
+    if info.dimension != 768 or info.metric != "cosine" or not info.status.ready:
+        raise _ConfigurationError("Expected a ready 768-dimensional cosine Pinecone index.")
+    if info.schema is not None:
+        from copilot.rag import DocumentIndex
+
+        field = info.schema.fields.get("embedding")
+        if getattr(field, "dimension", None) != 768 or field.metric != "cosine":
+            raise _ConfigurationError("Expected a 768-dimensional cosine embedding field.")
+        return DocumentIndex(pc.Index(host=info.host))
+    return pc.Index(host=info.host)
+
+
+def get_min_score() -> float:
+    load_dotenv()
+    try:
+        score = float(os.getenv("MIN_SCORE", ""))
+    except ValueError:
+        score = math.nan
+    if not -1 <= score <= 1:
+        raise _ConfigurationError("Set MIN_SCORE to a calibrated cosine score between -1 and 1.")
+    return score
+
+
+def index_settings() -> tuple[Path, str, int]:
+    load_dotenv()
+    folder = os.getenv("HELP_DIR", "").strip()
+    namespace = os.getenv("PINECONE_NAMESPACE", "").strip()
+    if not folder or not namespace:
+        raise _ConfigurationError("Set HELP_DIR and PINECONE_NAMESPACE for the help index.")
+    try:
+        overlap = int(os.getenv("CHUNK_OVERLAP", ""))
+    except ValueError:
+        raise _ConfigurationError("Set CHUNK_OVERLAP in characters.") from None
+    if not 0 < overlap < 800:
+        raise _ConfigurationError("CHUNK_OVERLAP must be between 1 and 799.")
+    return Path(folder), namespace, overlap
+
+
+def check_rag() -> None:
+    size = len(get_embeddings().embed_query("Delivery fees"))
+    if size != 768:
+        raise _ConfigurationError("Expected a 768-dimensional embedding.")
+    with closing(get_pinecone()) as client:
+        client.describe_index_stats()
+    print(f"Embedding dimensions: {size}. Pinecone connected.")
 
 
 def get_model() -> BaseChatModel | RunnableWithFallbacks:
@@ -87,6 +152,9 @@ def get_model() -> BaseChatModel | RunnableWithFallbacks:
 
 if __name__ == "__main__":
     try:
+        if sys.argv[1:] == ["rag"]:
+            check_rag()
+            sys.exit(0)
         model = get_model()
         response = model.invoke("Say hello in one short sentence.")
         metadata = response.response_metadata
@@ -97,5 +165,7 @@ if __name__ == "__main__":
         sys.exit(1)
     except Exception:
         # Provider errors can contain private request details.
+        if sys.argv[1:] == ["rag"]:
+            sys.exit("RAG check failed. Check Gemini and Pinecone access.")
         print("Model check failed. Check credentials, model access and connectivity.", file=sys.stderr)
         sys.exit(1)

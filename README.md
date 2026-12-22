@@ -13,6 +13,31 @@ The canonical suite passed **187 tests** on 18 December 2026 with Python 3.12.13
 - [ ] Measure live accuracy and attack safety, then publish `evals/results.md`
 - [ ] Complete independent checks and GitHub reviews in the [verification record](WORKFLOW.md)
 
+## Phase 2 help search
+
+Run `uv sync --locked` from the repository root. Keep credentials in the untracked
+`.env`. The existing Google key is used for both page and query embeddings.
+Set PINECONE_API_KEY, PINECONE_INDEX (or PINECONE_INDEX_NAME) and PINECONE_NAMESPACE for an existing
+768-dimensional cosine index dedicated to QuickBasket. The application never
+creates an index. Use a single rebuild writer per namespace. Each rebuild
+stages a new version and publishes the first chunk last. Retry interrupted
+rebuilds to remove abandoned versions. Pinecone reads and deletes can lag,
+so wait for counts and search results to settle before checking them.
+
+1. Run `uv run python -m copilot.config rag` to check 768 dimensions and connectivity.
+2. Set HELP_DIR to a dedicated directory of approved public help pages only.
+   All Markdown files below it are embedded with Gemini. Never point it at
+   the project root. Set
+   CHUNK_OVERLAP to the agreed positive character count below 800.
+3. Run `uv run python -m copilot.cli rebuild-index` twice with unchanged pages.
+   Verify the same positive chunk count and check the namespace size.
+4. Choose MIN_SCORE from supported and unsupported question scores before
+   using search_help. The test cutoffs are examples only. An empty list means
+   no evidence. The Phase 1 staff chat still uses its original policy source.
+
+Run `uv run pytest tests/test_rag.py` for offline checks. Test fixtures use
+synthetic pages, fake embeddings and a simulated Pinecone index.
+
 ## Local setup and tests
 
 From the repository root with Python 3.12 or 3.13 and `uv` installed, run the following commands in PowerShell. Unit tests use a fake model and require no API key.

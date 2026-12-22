@@ -3,12 +3,14 @@
 import argparse
 import json
 from collections import deque
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 from langgraph.types import Command
 
+from copilot import config
 from copilot.agent import build_agent
 from copilot.config import get_model
 from copilot.logs import log_event, sanitize, summarize_logs
@@ -86,11 +88,25 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("chat")
+    commands.add_parser("rebuild-index")
     commands.add_parser("triage").add_argument("message")
     commands.add_parser("logs").add_argument("--last", type=int, default=0)
     args = parser.parse_args()
     path = Path("logs/copilot.jsonl")
-    if args.command == "logs":
+    if args.command == "rebuild-index":
+        from copilot.rag import rebuild_index
+
+        try:
+            folder, namespace, overlap = config.index_settings()
+            embeddings = config.get_embeddings()
+            with closing(config.get_pinecone()) as client:
+                count = rebuild_index(client, embeddings, namespace, folder, overlap)
+        except config._ConfigurationError as exc:
+            parser.error(str(exc))
+        except Exception:
+            parser.error("Index rebuild failed. Check Markdown files, Gemini and Pinecone access.")
+        print(f"Indexed {count} chunk(s).")
+    elif args.command == "logs":
         show_logs(path, args.last)
     else:
         try:

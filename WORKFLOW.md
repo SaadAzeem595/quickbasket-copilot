@@ -205,3 +205,131 @@ The optional Groq key enables GPT-OSS 20B with Gemini as backup. A simulated tim
 2026-12-21 | Phase 2 help search | Base 42d98f3. Default pytest temp permissions caused 84 setup errors. With --basetemp=.pytest_tmp/p2base01 all 187 passed offline. Phase 2 contract and corpus pending.
 2026-12-21 | K6/K7 selection | Missing copilot.rag reproduced first. 190 passed offline with --basetemp=.pytest_tmp/p2green01. Live retrieval pending.
 2026-12-21 | K3 | Two tests failed before adding get_embeddings. 192 passed offline with --basetemp=.pytest_tmp/p2green02. Actual vector length still needs a live check.
+
+## Feature 4 implementation and verification
+
+Approved for implementation without commits. On feature/phase2-04-help-search,
+the baseline passed 192 tests. Three ingestion tests failed before the loader
+and eight passed afterwards. Four storage and search failures became 12 passes.
+Four more failures exposed unfiltered collection results and missing settings
+and CLI commands. All 16 passed after the fixes. Added three configuration
+failure checks for missing settings, missing cloud credentials and wrong size.
+
+Commands run from the repository root
+
+- `uv run --offline --no-sync pytest -q --tb=short --basetemp=.pytest_tmp/f4ragfinal tests/test_rag.py` passed 19.
+- `uv run --offline --no-sync pytest -q --tb=short --basetemp=.pytest_tmp/f4phase1 --ignore=tests/test_rag.py tests` passed 187.
+- `uv run --offline --no-sync pytest -q --tb=short --basetemp=.pytest_tmp/f4final01` passed 206.
+- `uv run --offline --no-sync python -m copilot.config rag` returned 768 and connected to local Qdrant. The uv flag only controls package access. Gemini was live.
+
+A separate live Gemini smoke test rebuilt two synthetic sections twice in
+memory. Both counts were two. A shipping cost paraphrase ranked Shipping first
+with filtering disabled for ranking inspection. No official scores, cloud
+verification or production cutoff are claimed.
+
+## Feature 4 corrective iteration
+
+P1-01 failed at both 40 and 75 characters before switching the section splitter
+to character units. Both cases now reconstruct the normalized section exactly.
+P1-02 exposed unpublished content after a second-batch interruption with and
+without a prior index. An incomplete embedding response also passed silently
+before adding the count check. Version-filtered retrieval now preserves the
+prior complete build until publication. The next successful rebuild removes
+abandoned points. Tests include reopening local storage, a legacy upgrade and
+an interrupted cleanup. Use one rebuild at a time.
+
+Offline commands and results
+
+- `uv run --offline --no-sync pytest -q --tb=short --basetemp=.pytest_tmp/f4p1new tests/test_rag.py -k "paragraph or interrupted or incomplete_batch or legacy"` passed 7, deselected 19.
+- `uv run --offline --no-sync pytest -q --tb=short --basetemp=.pytest_tmp/f4p1rag tests/test_rag.py` passed 26.
+- `uv run --offline --no-sync pytest -q --tb=short --basetemp=.pytest_tmp/f4p1old --ignore=tests/test_rag.py tests` passed 187.
+
+No changes to MIN_SCORE, cloud settings or Git history. Official Phase 2
+contract, corpus, calibration, cloud verification and PR target remain open.
+
+## Feature 4 Pinecone verification, 2026-12-22
+
+The user explicitly selected Pinecone over the guide's K4 backend. This supersedes
+earlier storage instructions for this project. Instructor acceptance is unconfirmed.
+The SDK checks the configured index before use. Rebuilds require a dedicated
+namespace and a single writer. Fetch visibility does not guarantee query freshness.
+
+- Offline Feature 4 including P1-01 and P1-02 passed 30 tests with fake embeddings and a simulated index.
+  `uv run --locked pytest -q tests/test_rag.py --basetemp=.pytest_tmp/pinecone-rag-final -p no:cacheprovider`
+- Phase 1 passed 187 tests.
+  `uv run --locked pytest -q tests --ignore=tests/test_rag.py --basetemp=.pytest_tmp/pinecone-phase1-final -p no:cacheprovider`
+- Live Gemini returned 768 values for both document and query probes.
+- Live Pinecone list and describe succeeded. Only an unrelated 512-dimensional cosine index was visible. No data-plane operations or infrastructure changes were made.
+- The local diff contained no configured API key values. The environment file is ignored.
+- Pending prerequisites include a compatible index and namespace, the official corpus, Phase 2 contract and E1/E2 data. Leave MIN_SCORE unset. Live retrieval, source checks, counts and rebuild recovery remain open.
+- Remote main is the starter kit. Review the Phase 1 baseline at 42d98f3 separately before integrating Feature 4. Student approval and independent verification remain open.
+
+### Feature 4 dedicated index follow-up
+
+The live Pinecone describe and statistics calls both returned 786 dimensions
+for quickbasket-help (ready, dense, cosine, zero vectors). The configured
+quickbasket namespace was absent. Live Gemini query and document probes each
+returned 768. The application rejected the incompatible index before writing.
+No live ingestion, search, cleanup or interruption test ran. The configured API
+key values were absent from the diff. No official corpus or E1/E2 datasets
+were found in the workspace. HELP_DIR, CHUNK_OVERLAP and MIN_SCORE remain unset.
+
+Added PINECONE_INDEX_NAME fallback after reproducing the configuration failure.
+Offline reruns with uv run --locked pytest -q and -p no:cacheprovider
+- tests/test_rag.py --basetemp=.pytest_tmp/live4-rag-1222 passed 30 before the new cases.
+- tests --ignore=tests/test_rag.py --basetemp=.pytest_tmp/live4-base-1222 passed 187.
+- tests/test_rag.py -k "overlap or interrupted or incomplete or legacy" --basetemp=.pytest_tmp/live4-retry-1222 passed 7.
+- tests --basetemp=.pytest_tmp/live4-final-1222 passed 220 including 33 Feature 4 cases.
+
+Technical acceptance failed pending a compatible index and live pipeline checks.
+Official acceptance remains blocked. The user override is not instructor approval.
+
+### Feature 4 live acceptance after index correction
+
+Technical smoke checks passed. Official acceptance remains blocked. The corrected
+quickbasket-help index was ready, dense, cosine, 768 with an external embedding
+field. Gemini document and query probes both returned 768. The previous SDK
+received HTTP 400 on vector reads. Pinecone 11.1.0 and the Documents API now
+serve this schema, using only dense ranking. No changes to chunking or publication.
+
+- Ran temporary Python harnesses via uv run --locked python -u - against the empty
+  quickbasket namespace. No production settings were changed. Temporary Markdown
+  used overlap 40. Polls checked counts, IDs and fetch visibility before assertions.
+- smoke-314e8b6dc0 used three files and three chunks. Counts were 0, 3, 3,
+  5 after deliberately interrupting before first-chunk publication, 2 after
+  updating two pages and removing one, then 0 after scoped cleanup. Both queries
+  during interruption returned only the previous version. The top broken-product
+  match had the Returns filename, title and Damaged goods heading. After recovery
+  only Pickup and Replacement remained. The pickup query scored 0.79128.
+- smoke-780029d818 used three temporary pages. Top cosine scores by intent
+  were broken product refund 0.71692, debit card 0.71108, shipping cost 0.67626,
+  damage photo 0.78041, reward points 0.63165, password reset 0.52414,
+  cancellation 0.62566, football 0.50957, fees 0.66299, change it 0.59648.
+  The first four had the expected top source, the next four were unsupported,
+  and the last two were ambiguous. Final count was zero.
+- Offline suite passed 221 with uv run --locked pytest -q tests --basetemp=.pytest_tmp/accept4-docs-all -p no:cacheprovider.
+  Targeted rerun passed 7 with uv run --locked pytest -q tests/test_rag.py -k "overlap or interrupted or incomplete or legacy" --basetemp=.pytest_tmp/accept4-docs-focus -p no:cacheprovider.
+- P1-03 closed for temporary data. Official corpus, approved overlap, E1/E2
+  inputs, production cutoff, instructor disposition of K4 and Git approval remain open.
+
+## Feature 4 conditional technical acceptance
+
+The project owner approved conditional technical acceptance. Technical acceptance
+is **PASS**. Official assignment acceptance is **BLOCKED**. No merge, branch
+creation or Feature 5 implementation has been approved. The last full suite
+passed 221 tests (187 Phase 1 and 34 Feature 4). Live Pinecone integration and
+Gemini compatibility at 768 dimensions were verified with temporary pages.
+
+| Issue | Current disposition |
+| --- | --- |
+| P0-01 | Pending official Phase 2 requirements and corpus. The Pinecone override has no confirmed instructor approval. |
+| P0-02 | Production calibration pending. The provisional candidate is 0.65. MIN_SCORE remains unset. |
+| P1-01 | Resolved. Chunk overlap and reconstruction passed. |
+| P1-02 | Resolved and live verified. Interrupted writes kept staged records out of search. |
+| P1-03 | Resolved. Live ingestion, retrieval, source checks and cleanup passed. |
+| P1-04 | Git integration approval pending. The verified Phase 1 ancestor is 42d98f3. |
+| P2-01 | Deferred. |
+
+The proposed local checkpoint preserves Feature 4 separately from the starter
+main. If approved, branch Feature 5 from that exact checkpoint. Keep official
+corpus ingestion, E1/E2 and independent review open on Feature 4.
