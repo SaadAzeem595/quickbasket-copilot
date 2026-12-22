@@ -374,3 +374,18 @@ Ran uv run --offline --no-sync pytest -q -p no:cacheprovider with a unique
 
 Contract-dependent work and independent acceptance remain pending. See the
 prioritized issues in specs/phase2-05-tickets-refunds/plan.md.
+
+### Phase 2 source reconciliation at f764421
+
+Reviewed all 5 client, 7 technical and 9 guide pages. See the
+[traceability matrix](specs/phase2.md) and [remaining plan](specs/phase2-05-tickets-refunds/plan.md).
+The earlier no-commit instruction was followed by explicit local Stage A
+checkpoint approval. Its planning and code entered Git together, a Guide
+§18 sequencing exception. Preserve history. No instructor exception inferred.
+
+uv run --locked --offline --no-sync pytest -q tests -p no:cacheprovider --basetemp=".pytest_tmp/reconcile-$([guid]::NewGuid())" -ra --junitxml=logs/reconcile.xml
+
+226 passed in 18.53s, zero failures, skips or errors. JUnit counts were
+187 inherited, 34 retrieval and 5 persistence. No live checks repeated.
+Official acceptance remains open. No new implementation or Git operation
+authorized beyond inspection and documentation edits.

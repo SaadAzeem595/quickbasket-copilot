@@ -28,11 +28,59 @@ T7 applies separately to open issues. Preserve G9's two issue_refund calls
 per chat, counting rejected calls. A search miss offers a ticket without
 assuming consent or a specific creation trigger.
 
-The local PHASE2-PLAN.md references T3–T11 and X3. The guide alone does
-not define T5, T9, T10 or X3 well enough to specify their acceptance tests.
+X3 is explicit in Guide pp3–4 §8. Tickets and refunds persist in one SQLite
+file across restarts. T5, T9 and T10 are absent from all three PDFs.
+See the [requirements matrix](../phase2.md) for sources and open conflicts.
 
 Feature 4 is conditionally accepted technically at `97a0b3f`. Official acceptance and production
 MIN_SCORE remain open. Persistence and handover tests can use made-up records
 and supplied search results without a live help corpus. Retrieval is evidence
 only and cannot authorize refunds. Exclude chat/API, frontend and evaluation
 implementation for later features. No new statuses, limits or external services.
+
+## Inherited acceptance rules
+
+Client p2 R7–R14 and Technical p3 §4 apply to both refund checks and issuance.
+Delivered orders only. Match SKU case-insensitively. Normalize reason case,
+spaces and dashes. Delivery day is day 0. Fresh allows through day 1,
+all other categories through day 7. Refuse unknown reasons.
+
+| Reason | Eligible categories |
+|---|---|
+| damaged, wrong_item, missing | fresh, grocery, household, electronics |
+| expired | fresh, grocery |
+| not_working | electronics |
+| changed_mind | grocery, household |
+
+Pay quantity × item price only once per line. Recheck at issue. A refusal
+consumes no RF-0001 sequence number. No real payments. G8 requires staff
+approval before every existing issue_refund. C4 G4 creates one other/high
+ticket with summary “Chat blocked 3 times” on the third G3/G6 block per chat.
+
+R15–R18 require a 1–200 character summary, optional existing order,
+category order_status, refund, delivery_problem, product_question, complaint
+or other and priority low, normal, high or urgent. IDs start at T-0001.
+Keep Store(data_dir="data", today=None), create_ticket(summary, category,
+priority, order_id=None), list_tickets(), list_refunds(), check_refund(order_id,
+sku, reason) and issue_refund(order_id, sku, reason) unchanged. Preserve
+ticket_id or refund_id and amount on successful writes, ok/error on failure,
+eligible/amount/message on checks with zero on refusal. The bonus triage
+summary limit of 120 is distinct from ticket validation.
+
+## Stage A storage evidence at f764421
+
+Private Store._open_sqlite selects a file. Both tables use TEXT primary keys.
+Tickets contain ticket_id, summary, category, priority and order_id (TEXT).
+Refunds contain refund_id, order_id, sku and reason (TEXT), plus amount
+(INTEGER). UNIQUE(order_id,sku)
+mirrors the existing line lookup. No foreign keys. Orders remain JSON and
+validation runs in Python. Only the two refund identity inputs explicitly
+declare NOT NULL (order_id and sku). No official DDL, migration, ownership field or database
+path is supplied. These are implementation details, not a Phase 2 schema.
+
+CREATE TABLE IF NOT EXISTS and parameter binding support repeated setup and
+safe input. BEGIN IMMEDIATE serializes the recheck and write. Connections
+commit or roll back and close. SQLite errors surface a generic RuntimeError.
+test_persistence covers a corrupt file, forced post-insert failure, restart,
+number continuity, masking, file isolation and concurrent refund attempts.
+The customer application does not yet select a persistent file.

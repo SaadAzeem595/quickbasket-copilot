@@ -13,6 +13,7 @@
 - [x] P1-03 Verify live ingestion, attribution and cleanup with temporary documents.
 - [x] Record conditional technical acceptance PASS with 221 tests passed.
 - [ ] P0-01 Confirm the official contract, corpus and instructor disposition of the Pinecone override. Verify the official rebuild.
-- [ ] P0-02 Run official E1/E2 and calibrate MIN_SCORE. Keep 0.65 provisional.
+- [ ] P0-02 E1 measure right-page retrieval on 20 questions. Inspect unsupported scores independently.
+- [ ] P0-02 E2 verify 10 actual assistant handovers after T4/A5. Document calibration and keep 0.65 provisional until then.
 - [ ] P1-04 Obtain Git integration approval. Official assignment acceptance remains BLOCKED.
 - [ ] Student review of the final diff and independent checks.
