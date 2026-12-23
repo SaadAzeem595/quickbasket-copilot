@@ -124,3 +124,9 @@ uv run --locked --offline --no-sync python -c $demo
 6. Send {"message":"Moon refund policy?"} for a support referral.
 7. Execute POST /api/logout (204) and repeat chat with the revoked token (401).
 8. Clear Swagger authorization, close the tab and stop Uvicorn with Ctrl+C.
+
+## 5B integration
+
+Inject validated order access into the existing customer agent. Bind the
+tool per turn and check the session again before returning a terminal result.
+Keep order information out of model-generated prose and shared memory.

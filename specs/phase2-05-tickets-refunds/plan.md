@@ -42,3 +42,12 @@ then record evidence in WORKFLOW.md. No live model or customer data.
 No ORM, new service or RAG change. Existing verified X3 tests stand independently.
 No confirmed missing DDL constraint warrants a schema rewrite. Only add the
 approved database path and its sidecars to .gitignore if outside ignored paths.
+
+## 5B - Verified identity at order lookup
+
+Use temporary JSON inputs, synthetic accounts and fake model calls for RED.
+Keep only canonical ID pairs in memory. Current SQLite stores tickets and
+refunds, with no account or order tables for foreign keys. Reuse Store for
+order reads and the existing session resolver at tool execution. Test the
+same chat entry with two logins. Run focused and complete offline tests
+before optional synthetic Gemini checks. Production requires trusted links.

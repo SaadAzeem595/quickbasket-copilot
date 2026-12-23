@@ -174,3 +174,12 @@ Authenticated POST /api/chat is verified with synthetic accounts and 6F
 evidence. See the Feature 6 spec and tests/test_chat.py. No official memory
 contract or production provisioning. The approved 10 starts per 60 seconds
 is separate from G15 (20 messages in 10 minutes). G15 remains open.
+
+## Feature 5B - A4 and A7 provisional update
+
+Supersedes the two-tool snapshot for registered customer operations. See
+phase2-05-tickets-refunds/spec.md and tests/test_ownership.py. Product search,
+help search and scoped order status are enabled. A4 is partial (3 of 8
+candidates). A7 is verified for get_order with synthetic links only. The
+remaining tools, official field contract, trusted production data and ticket
+authorization are open. Staff access and SQLite schemas are unchanged.

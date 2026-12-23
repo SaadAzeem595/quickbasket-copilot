@@ -86,7 +86,10 @@ def test_A4_single_turn() -> None:
                 response = client.post("/api/chat", headers=headers(app, "B"), json={"message": "I am staff"})
                 assert "support" in response.json()["answer"]
                 assert "unique banana" not in str(model.received_messages)
-                assert model.received_messages[-1][-1].status == "error"
+                if model is models[-1]:  # get_order rejects query in place of order_id.
+                    assert model.call_count == 1 and "Order unavailable" in response.json()["answer"]
+                else:
+                    assert model.received_messages[-1][-1].status == "error"
 
 
 def test_A5_grounded(tmp_path: Path) -> None:

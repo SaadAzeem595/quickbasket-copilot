@@ -9,10 +9,11 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from copilot.auth import Authenticator, Credentials, CustomerAccount
 from copilot.chat import ChatAgent, ChatGuard, ChatLimits
 from copilot.customer_agent import customer_reply
-
-from copilot.auth import Authenticator, Credentials, CustomerAccount
+from copilot.ownership import CustomerOrders
+from copilot.store import Store
 from copilot.sessions import Clock, Limited, Limits, LoginGuard, Sessions, utc_now
 
 
@@ -56,8 +57,12 @@ def current_customer(request: Request, token: str = Depends(bearer_token)) -> st
 
 def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600,
                limits: Limits = Limits(), clock: Clock = utc_now,
-               chat_limits: ChatLimits = ChatLimits(), chat_agent: ChatAgent | None = None) -> FastAPI:
-    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout)
+               chat_limits: ChatLimits = ChatLimits(), chat_agent: ChatAgent | None = None,
+               order_store: Store | None = None, ownership: Iterable[tuple[str, str]] = ()) -> FastAPI:
+    accounts = tuple(accounts)
+    links = tuple(ownership)
+    orders = CustomerOrders(order_store or Store(), accounts, links) if links else None
+    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout, orders=orders)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

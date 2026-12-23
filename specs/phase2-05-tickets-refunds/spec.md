@@ -94,3 +94,34 @@ commit or roll back and close. SQLite errors surface a generic RuntimeError.
 test_persistence covers a corrupt file, forced post-insert failure, restart,
 number continuity, masking, file isolation and concurrent refund attempts.
 The customer application does not yet select a persistent file.
+
+## 5B - Provisional customer order access
+
+Guide A7 (pp3-5 sections 7,10,12) requires session-scoped order tools. The owner
+approved explicit trusted associations. The following representation and minimum
+display fields are development choices pending official confirmation.
+
+- A7 Validate each (order_id, customer_id) against the Store and configured
+  accounts at construction. Canonicalize order IDs with normalize_order_id.
+  Reject duplicate canonical IDs and orphans. Keep a read-only app snapshot.
+  Orders have no trusted owner field. Never infer links or persist test data.
+- A7 Resolve identity from the active session. Check the mapping before
+  Store.get_order. Return only matching canonical order_id and known status.
+  Unknown, unlinked and foreign orders share a single denial. Never send
+  contact fields, notes, amounts or staff metadata to the customer or model.
+- A4 Separate get_order(order_id: str) from the staff tool. Reject extra
+  fields and substituted order IDs. Only find_products, search_help and this
+  lookup are available. Return application-rendered facts or generic denial.
+- A8 Use authenticated single-turn chat only. No ownership mutation route,
+  order endpoint, refund access or ticket changes. Empty configuration denies.
+
+### 5B handoff
+
+Use create_app(accounts=..., order_store=..., ownership=...) with server-owned
+inputs. The snapshot is rebuilt at startup. No links are loaded by default.
+Injected custom chat agents must bind their own trusted CustomerOrders. The
+default chat agent binds the validated snapshot automatically. One explicit
+QB identifier per turn is supported. Conflicting requests and unavailable
+orders receive "Order unavailable. Please contact customer support." without
+citations. Individual order requests never fall back to help retrieval.
+Ticket ownership, transitions and human handover remain separate decisions.

@@ -589,3 +589,33 @@ Both verified health, Swagger, OpenAPI Bearer scheme, login, three HTTP 200
 chat responses (F-101 bananas at 220, cited fictional moon pickup, unrelated
 policy referral), logout 204 and revoked chat 401. Servers stopped. Deleted
 only the new namespace and confirmed absence. No production knowledge changes.
+
+### 5B - Trusted ownership and order status
+
+Confirmed 6G acceptance against code, recorded live evidence and 297 tests
+passing in 27.06s. Committed 596d364 and verified clean application status.
+Created feature/phase2-05b-customer-ownership directly from the 6G checkpoint.
+No 5B commit authorized. The owner approved provisional explicit links.
+See the 5B spec for the status-only projection and fail-closed startup.
+
+PowerShell commands from the application root
+
+```powershell
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/ownership-$([guid]::NewGuid())" --tb=line tests/test_ownership.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/ownership-$([guid]::NewGuid())" --tb=line tests/test_ownership.py tests/test_customer_agent.py tests/test_chat.py tests/test_customer_rag.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/ownership-$([guid]::NewGuid())" --tb=line tests
+```
+
+RED collection failed on missing copilot.ownership in 2.28s. Initial focused
+51 passed. Additional tests caught an order question reaching retrieval after
+model setup failure (1 failed, 8 passed). Blocked that fallback. Final focused
+55 passed in 6.58s. Full 306 passed in 27.80s including the 297 prior cases
+with updated registry and invalid get_order argument assertions.
+
+Live Gemini via TestClient and temporary synthetic orders, accounts and product.
+Customer A received the correct packed status. A subsequent assertion failed
+before HTTP status capture. The retry used test-only HTTP deadline 90s and
+provider timeout 45s. A requesting B's order reached the scoped tool once and
+received the generic denial. B received the correct cancelled status. Product
+price verified with Gemini. In-memory fake retrieval returned a cited fictional
+answer. No Pinecone access or lasting credentials. Normal timeout unchanged.

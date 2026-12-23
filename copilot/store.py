@@ -69,6 +69,10 @@ class Store:
                 return [dict(row) for row in db.execute("SELECT * FROM refunds ORDER BY rowid")]
         return [row.copy() for row in self._refunds]
 
+    def has_order(self, order_id: str) -> bool:
+        """Check a trusted association without loading any order details."""
+        return normalize_order_id(order_id) in self._orders
+
     def get_order(self, order_id: str) -> dict | None:
         order = self._orders.get(normalize_order_id(order_id))
         if not order:

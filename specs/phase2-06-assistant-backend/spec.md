@@ -194,3 +194,9 @@ receive a safe referral. Default startup has no accounts and no approved
 knowledge binding. Trusted deployments can inject a partial of customer_reply
 with configured_search only after threshold approval. No conversation history,
 production provisioning, automatic policy translation or new tools.
+
+## 5B integration
+
+See ../phase2-05-tickets-refunds/spec.md for the provisional order scope.
+The third customer tool accepts order_id only. The session supplies the
+identity. A4 remains partial. Preserve 6F policy and 6G HTTP contracts.

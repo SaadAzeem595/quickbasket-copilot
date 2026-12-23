@@ -31,3 +31,10 @@ The following tasks await approval and the respective contract gates.
 - [ ] B9 A7/X3/E2 complete customer integration and separate live evaluation.
 - [ ] Map T5/T9/T10 only after receiving definitions.
 - [ ] Record independent review, complete offline results and PR evidence.
+
+## 5B
+
+- [x] Capture failing ownership, tool and chat tests.
+- [x] Verify trusted associations, denials, field filtering and isolation.
+- [x] Run full regression and assess synthetic Gemini access.
+- [ ] Obtain authoritative production associations and field contract.

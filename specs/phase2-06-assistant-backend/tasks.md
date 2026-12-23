@@ -48,3 +48,7 @@
 - [x] Verify single-turn dispatch, citations, isolation, errors and limits.
 - [x] Verify full regression, loopback HTTP, Swagger and cleanup.
 - [ ] Independent review and official chat contract confirmation.
+
+## 5B integration
+
+- [x] Verify three-tool registry, authenticated order chat and 6F/6G compatibility.
