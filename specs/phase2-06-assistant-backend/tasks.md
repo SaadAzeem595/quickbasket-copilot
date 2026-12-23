@@ -64,3 +64,10 @@
 - [x] Record RED for scoped refund tools and trusted approval.
 - [x] Verify lifecycle, confirmation, isolation, local execution and regressions.
 - [ ] Obtain official automatic limits and production staff authorization.
+
+## 6H
+
+- [x] Record RED for authenticated ticket API.
+- [x] Verify creation, duplicates, ownership, validation, paging and limits.
+- [x] Verify staff lifecycle visibility, chatbot interoperation and OpenAPI.
+- [x] Run full regression and isolated loopback verification.

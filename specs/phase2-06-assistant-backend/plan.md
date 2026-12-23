@@ -144,3 +144,10 @@ Bind session tools in the existing agent. Mirror explicit ticket dispatch for
 writes. Issue one short-lived quote per customer with a fresh random reference.
 Compare the entire confirmation in application code. Verify offline before
 isolated Gemini checks. No public refund endpoints.
+
+## 6H plan
+
+Start with API tests. Share validated details and a transactional created flag
+with chat. Apply pagination after ownership and order checks. Reuse the peer
+limiter algorithm in a separate customer window. Use synchronous FastAPI
+handlers for SQLite. Run focused, full and temporary loopback checks.

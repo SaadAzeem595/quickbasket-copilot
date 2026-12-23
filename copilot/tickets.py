@@ -4,12 +4,14 @@ import json
 import re
 import sqlite3
 from itertools import islice
+from sys import maxsize
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from copilot.ownership import CustomerOrders
-from copilot.sessions import Sessions
-from copilot.store import Store, TICKET_PRIORITIES, normalize_order_id
+from copilot.sessions import RequestWindow, Sessions
+from copilot.store import Store, TICKET_CATEGORIES, TICKET_PRIORITIES, normalize_order_id
 
 _CREATE = re.compile(
     r"(?:please\s+)?(?:create|open|raise|submit)\s+(?:a\s+)?(?:support\s+)?ticket"
@@ -23,9 +25,13 @@ _ACTIVE = """SELECT ticket_id FROM ticket_state WHERE owner=? AND issue_key=?
 
 class TicketDetails(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
-    summary: str = Field(min_length=1, max_length=200, pattern=r"\S")
-    category: str = "other"
-    order_id: str | None = None
+    summary: str = Field(min_length=1, max_length=200, pattern=r"\S", examples=["Missing apples"])
+    category: Literal[*TICKET_CATEGORIES] = "other"
+    order_id: str | None = Field(default=None, max_length=12)
+
+
+class OrderUnavailable(ValueError):
+    """Use one denial for absent and foreign order references."""
 
 
 def confirmed_details(message: str) -> TicketDetails:
@@ -33,8 +39,16 @@ def confirmed_details(message: str) -> TicketDetails:
     match = _CREATE.fullmatch(message.strip())
     if not match:
         raise ValueError("Explicit ticket command required")
-    summary = match["summary"].strip()
+    return normalized_details(match["summary"], (match["category"] or "other").lower())
+
+
+def normalized_details(summary: str, category: str, order_id: str | None = None) -> TicketDetails:
     ids = set()
+    if order_id is not None:
+        key = normalize_order_id(order_id)
+        if not key:
+            raise ValueError("Invalid order")
+        ids.add(key)
 
     def canonical(m: re.Match[str]) -> str:
         key = normalize_order_id(m[0])
@@ -43,22 +57,23 @@ def confirmed_details(message: str) -> TicketDetails:
         ids.add(key)
         return key
 
-    summary = re.sub(r"(?<!\w)#?qb[- ]?[0-9]{4}(?!\w)", canonical, summary, flags=re.I)
+    summary = re.sub(r"(?<!\w)#?qb[- ]?[0-9]{4}(?!\w)", canonical, summary.strip(), flags=re.I)
     if len(ids) > 1:
         raise ValueError("Ambiguous order")
-    return TicketDetails(summary=summary, category=(match["category"] or "other").lower(),
+    return TicketDetails(summary=summary, category=category,
                          order_id=next(iter(ids), None))
 
 
 class TicketService:
     def __init__(self, store: Store, sessions: Sessions, *, orders: CustomerOrders | None = None,
-                 limit: int = 20) -> None:
+                 limit: int = 20, creation: RequestWindow | None = None) -> None:
         if store._sqlite is None or type(limit) is not int or limit <= 0:
             raise ValueError("SQLite and a positive ticket limit are required")
         self.store = store
         self.sessions = sessions
         self.orders = orders
         self.limit = limit
+        self.creation = creation
 
     def _customer(self, token: str) -> str:
         owner = self.sessions.resolve(token)
@@ -67,10 +82,15 @@ class TicketService:
         return owner
 
     def create_ticket(self, token: str, message: str) -> dict:
+        return self.create_confirmed(token, confirmed_details(message))[0]
+
+    def create_confirmed(self, token: str, details: TicketDetails) -> tuple[dict, bool]:
+        """Use only after explicit chat confirmation or validated direct submission."""
         owner = self._customer(token)
-        details = confirmed_details(message)
+        if self.creation is not None:
+            self.creation.check(owner)
         if details.order_id and (not self.orders or not self.orders.get_order(owner, details.order_id)):
-            raise ValueError("Order unavailable")
+            raise OrderUnavailable("Order unavailable")
         record = self.store._ticket_record(details.summary, details.category, "normal", details.order_id)
         if "error" in record:
             raise ValueError("Invalid ticket")
@@ -82,7 +102,7 @@ class TicketService:
             existing = db.execute(_ACTIVE, (owner, issue)).fetchone()
             key = existing[0] if existing else self.store._insert_ticket(db, record, owner, issue)
             row = db.execute(_PUBLIC + " AND t.ticket_id=?", (owner, key)).fetchone()
-            return dict(row)
+            return dict(row), existing is None
 
     def _visible(self, owner: str, row: sqlite3.Row) -> bool:
         return not row["order_id"] or bool(self.orders and self.orders.get_order(owner, row["order_id"]))
@@ -93,12 +113,15 @@ class TicketService:
             row = db.execute(_PUBLIC + " AND t.ticket_id=?", (owner, ticket_id)).fetchone()
             return dict(row) if row and self._visible(owner, row) else None
 
-    def list_tickets(self, token: str) -> list[dict]:
+    def list_tickets(self, token: str, *, limit: int | None = None, offset: int = 0) -> list[dict]:
         owner = self._customer(token)
         with self.store._database() as db:
             rows = db.execute(_PUBLIC + " ORDER BY t.rowid DESC", (owner,))
             visible = (dict(row) for row in rows if self._visible(owner, row))
-            return list(islice(visible, self.limit))
+            size = self.limit if limit is None else limit
+            if offset > maxsize - size:
+                return []
+            return list(islice(visible, offset, offset + size))
 
     @staticmethod
     def _state(db: sqlite3.Connection, ticket_id: str) -> sqlite3.Row | None:

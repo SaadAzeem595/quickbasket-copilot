@@ -70,43 +70,59 @@ class Limited(Exception):
     """The peer or account limit has been reached."""
 
 
+def _prune(records: dict[str, list[datetime]], now: datetime, window: int) -> None:
+    cutoff = now - timedelta(seconds=window)
+    for key, times in list(records.items()):
+        if times[0] <= cutoff:
+            recent = [stamp for stamp in times if stamp > cutoff]
+            if recent:
+                records[key] = recent
+            else:
+                del records[key]
+
+
+class RequestWindow:
+    """Bounded sliding window per client or authenticated customer."""
+
+    def __init__(self, requests: int, seconds: int, clock: Clock, capacity: int = 4096) -> None:
+        if any(type(n) is not int or n <= 0 for n in (requests, seconds, capacity)):
+            raise ValueError("Positive rate limits required")
+        self._requests, self._seconds, self._capacity = requests, seconds, capacity
+        self._clock = clock
+        self._lock = Lock()
+        self._records: dict[str, list[datetime]] = {}
+
+    def check(self, key: str) -> None:
+        with self._lock:
+            now = self._clock()
+            _prune(self._records, now, self._seconds)
+            if key not in self._records and len(self._records) >= self._capacity:
+                raise Limited
+            times = self._records.setdefault(key, [])
+            if len(times) >= self._requests:
+                raise Limited
+            times.append(now)
+
+
 class LoginGuard:
     def __init__(self, auth: Authenticator, limits: Limits, clock: Clock) -> None:
         self._auth = auth
         self._limits = limits
         self._clock = clock
         self._lock = Lock()
-        self._peers: dict[str, list[datetime]] = {}
+        self._peers = RequestWindow(limits.client, limits.window, clock, limits.capacity)
         self._failed: dict[str, list[datetime]] = {}
         self._locked: dict[str, datetime] = {}
 
-    def _prune(self, records: dict[str, list[datetime]], now: datetime) -> None:
-        cutoff = now - timedelta(seconds=self._limits.window)
-        for key, times in list(records.items()):
-            if times[0] <= cutoff:
-                recent = [stamp for stamp in times if stamp > cutoff]
-                if recent:
-                    records[key] = recent
-                else:
-                    del records[key]
-
     def check_peer(self, peer: str) -> None:
-        with self._lock:
-            now = self._clock()
-            self._prune(self._peers, now)
-            if peer not in self._peers and len(self._peers) >= self._limits.capacity:
-                raise Limited
-            times = self._peers.setdefault(peer, [])
-            if len(times) >= self._limits.client:
-                raise Limited
-            times.append(now)
+        self._peers.check(peer)
 
     def authenticate(self, credentials: Credentials) -> str | None:
         # Serialize check, Argon2 and update so simultaneous requests cannot bypass a lock.
         key = credentials.customer_id
         with self._lock:
             now = self._clock()
-            self._prune(self._failed, now)
+            _prune(self._failed, now, self._limits.window)
             self._locked = {k: end for k, end in self._locked.items() if end > now}
             if key in self._locked:
                 raise Limited

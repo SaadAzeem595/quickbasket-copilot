@@ -674,3 +674,24 @@ confirmation, verified one pending RR row, replay denial and HTTP 200 for
 Gemini override attempt with zero refunds. Separate fixture approval and
 local execution recorded a single Rs 520 receipt. Temporary DB removed.
 Final edited-reference hardening verified offline. No real payments.
+
+## 6H - Ticket REST verification
+
+5D checkpoint f57293a1b7336d1f311892db38d0f7b50a5db737. See 6H spec for
+provisional A8 contract and process-local limits. Nine tests failed before
+routes existed. Updated two older route registry checks. A new configurable
+window test exposed a chat bypass. Moved admission to the common ticket
+service. Existing login peer guard uses the same algorithm with separate state.
+
+PowerShell in quickbasket-copilot
+
+    uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/tickets-$([guid]::NewGuid())" --tb=line tests/test_ticket_api.py tests/test_tickets.py tests/test_sessions.py tests/test_customer_agent.py tests/test_chat.py tests/test_api.py tests/test_refunds.py --tb=no
+    uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/tickets-$([guid]::NewGuid())" --tb=line tests --tb=no
+
+84 focused passed in 36.83s. All 345 passed in 69.95s (334 prior, 11 new).
+Temporary loopback Uvicorn with random port and temporary file-backed SQLite
+verified health, docs, OpenAPI Bearer declarations, two synthetic logins,
+POST 201 then duplicate 200, scoped listing/detail, identical foreign and
+unknown 404, chat reads and cross-interface duplicates, logout 204 and all
+three revoked calls 401. Provider factories remained unused. Server stopped
+and temporary database removed. No live AI verification needed.

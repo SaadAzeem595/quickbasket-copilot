@@ -203,3 +203,10 @@ with no assumed monetary threshold or automatic execution. No production staff
 authorization, payment integration, official automatic refund policy or ticket
 routing is claimed. See the 5D sections of Features 5 and 6 and test_refunds.py.
 Feature 6H ticket HTTP contracts remain separate and pending.
+
+## 6H - Provisional A8 ticket REST
+
+POST and GET /api/tickets and GET /api/tickets/{ticket_id} reuse A3 sessions,
+A7 ownership and the 5C T3/T7 service. See phase2-06-assistant-backend/spec.md
+and tests/test_ticket_api.py. Verified with synthetic data. Exact official A8
+schemas, statuses and pagination remain pending. No public staff or refund API.

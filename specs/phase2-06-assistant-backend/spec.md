@@ -239,3 +239,32 @@ A new check replaces it. Restart discards it. An attempt with the same reference
 terms consumes the quote without submission. The pending response gives the persisted RR ID
 and PENDING_APPROVAL. Neither the model nor help excerpts grant consent.
 A lost response needs internal review before attempting another request.
+
+## 6H - Provisional A8 ticket REST acceptance
+
+All three operations require a live Bearer session and no-store responses.
+Only the session identifies the owner. POST /api/tickets confirms the exact
+submitted summary (1-200, nonblank), supported category (default other) and
+optional owned order. Reject extra fields. Return 201 on commit or 200 for
+an active duplicate under the existing normalized issue rules. Chat retains
+its explicit confirmation checks. Both interfaces share the 5C service.
+GET /api/tickets returns tickets, limit (1-100, default 20), offset (default 0,
+nonnegative), newest first after visibility checks. GET /api/tickets/{ticket_id}
+returns one visible record. Expose only ticket_id, summary, category, order_id,
+status. No mutations beyond creation. Verify staff updates through reads.
+
+Test 401 invalid sessions, equivalent 404 for hidden resources, 422 invalid
+inputs, 429 over five valid submissions per customer in 60 seconds and generic
+500 persistence failure. Guard state is bounded, configurable and process-local.
+Verify concurrent duplicates, cross-interface visibility, no external providers,
+OpenAPI schemas and loopback HTTP. These decisions do not establish official A8.
+
+The shared service uses ticket_requests=5 and ticket_window=60 in create_app.
+Both chat and REST consume this window across sessions, including duplicate
+submissions and validly formed attempts with inaccessible orders. Chat keeps
+its separate general guard. Independent app instances have separate windows.
+Without a ticket_store, authenticated ticket requests return a generic 500.
+Use a file-backed SQLite Store for FastAPI worker threads. A summary naming
+an order must agree with any supplied order_id. A valid order reference is
+checked even if embedded only in the summary. A malformed ticket ID returns
+422. Status or priority edits remain staff-only. No additional tables.

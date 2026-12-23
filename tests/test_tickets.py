@@ -145,7 +145,7 @@ def test_A8_ticket_chat(tmp_path: Path) -> None:
         assert ask("Show ticket T-0001", b) == ask("Show ticket T-9999", b)
         assert len(store.list_tickets()) == 1
         factory.assert_not_called()
-        assert not any("ticket" in path for path in app.openapi()["paths"])
+        assert set(app.openapi()["paths"]["/api/tickets"]) == {"post", "get"}
         with patch.object(store, "_database", side_effect=RuntimeError("private marker")):
             answer = ask("Create ticket: Need assistance")
             assert "not created" in answer and "private" not in answer and "T-" not in answer
