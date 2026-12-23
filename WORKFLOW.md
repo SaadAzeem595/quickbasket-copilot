@@ -415,3 +415,16 @@ with uv run --locked --offline --no-sync pytest -q TARGET -p no:cacheprovider
 - tests passed 228 in 17.53 seconds with no skips or failures.
 
 No live requests to model or vector providers and no official evaluation.
+
+### Feature 6 A8 foundation
+
+Owner approved branching directly from X3 checkpoint 1c4aa5f without merging.
+Planning checkpoint b0bcd88 precedes application work. Keep implementation
+uncommitted for review. Only the A8 factory slice is verified.
+
+Both tests first errored on missing copilot.api. After implementation,
+uv run --locked --offline --no-sync pytest with cache disabled and unique
+temporary roots passed tests/test_api.py (2 in 0.46s) and tests excluding
+test_api.py (228 in 44.25s). With dotenv disabled and provider keys empty,
+Uvicorn factory startup without reload served Swagger HTML at /docs with
+HTTP 200 on loopback. Server stopped. Independent review remains open.
