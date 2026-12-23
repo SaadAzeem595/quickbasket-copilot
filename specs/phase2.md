@@ -152,3 +152,9 @@ accounts verify login, process-local Bearer sessions, logout and temporary
 lockout. Five failures and ten minutes follow P4 section 10 and P5 section 12.
 Window, peer limits, HTTP contracts and session lifetime are provisional.
 Official provisioning, ownership, customer tools, chat and tickets remain open.
+
+## Feature 6E - A4 partial
+
+Only find_products is registered for customers. See the Feature 6 spec for
+the provisional eight candidates and missing authorization contracts.
+A3 session checks cover turn entry and product lookup. A5/K7 remain deferred.

@@ -89,3 +89,26 @@ operational settings below are development decisions pending official review.
   at 4096 keys and deny new entries at capacity until cleanup. All limits configurable.
 - No credentials or raw tokens in logs. No demo accounts at startup. Verify
   isolation, redaction, health, Swagger and Bearer schema before acceptance.
+
+## 6E - Customer agent
+
+Guide p3 section 7 requires eight tools (A4). The owner approved this provisional
+candidate list. No complete official signatures are available.
+
+| Candidate | 6E status | Dependency |
+| --- | --- | --- |
+| find_products | IMPLEMENTED | Store.find_products(query) only |
+| get_order | BLOCKED | Authoritative owner mapping and scoped order lookup |
+| check_refund | BLOCKED | Owned order and approved customer eligibility interface |
+| issue_refund | BLOCKED | Owned order, eligibility, approval authority and staff review |
+| create_ticket | BLOCKED | Owner binding, triage, priority and duplicate rules |
+| search_help | DEPENDENT | 6F retrieval binding, grounding, citations and miss behavior |
+| list_tickets | BLOCKED | Persistent owner field and scoped list contract |
+| get_ticket | BLOCKED | Owner-scoped lookup and approved ticket detail fields |
+
+- A3 Resolve each turn through the app session store. Reject absent, expired or
+  revoked sessions. Keep IDs and tokens outside prompts. Reject tool overrides.
+- A4 Expose only find_products(query: str) as JSON text. Require nonblank text
+  and no extra fields. Return only sku, name, category, price and in_stock from
+  valid catalogue rows. Hide lookup errors. Keep staff tools and API unchanged.
+- A8 No model or index initialization at API startup. No public chat route.

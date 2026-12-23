@@ -510,3 +510,23 @@ Live project Python ran -m uvicorn copilot.api:create_app --factory
 Gemini, Google and Pinecone keys removed. Health, Swagger UI and OpenAPI
 returned 200. Verified login and logout operations and HTTP Bearer scheme.
 Empty-source login and unauthenticated logout returned 401. Server stopped.
+
+### Feature 6E - Authenticated product search
+
+Owner approved 6D checkpoint 6478fcc. Verified clean application status.
+The separate customer_turn receives the trusted Sessions object, token, text
+and Store.find_products. No staff ticket middleware or shared chat history.
+One tool only. No route, provider configuration or staff changes.
+
+```powershell
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/customer-$([guid]::NewGuid())" --tb=line tests/test_customer_agent.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/customer-$([guid]::NewGuid())" --tb=line tests
+```
+
+RED missing copilot.customer_agent at collection (0.87s). GREEN 16 in 10.45s
+and 267 total in 107.05s. After adding the exact registry and mid-turn
+revocation check, 17 passed in 10.55s and 268 passed in 102.70s.
+Separate live Gemini check used configured get_model with Groq disabled for
+the verification process, a synthetic session and SKU F-101. The search
+returned F-101 and the answer contained banana and 220. No live RAG call.
+A4 remains partial. No 6E commit authorized.

@@ -44,3 +44,15 @@ Synthetic records exist only in tests/test_sessions.py and tests/test_auth.py.
 The per-peer dependency runs after JSON parsing. It limits credential attempts,
 not traffic volume or malformed JSON parsing. Session cleanup is lazy on issue
 and lookup. This single-process design serializes login verification.
+
+## 6E - Single authenticated turn
+
+Test with FakeChatModel before implementation. Resolve the session before model
+construction. Bind only the product search callable. Use create_agent with a
+separate prompt, PII redaction and bounded model calls. Avoid staff middleware
+that writes tickets and avoid shared chat history. Run focused and full tests.
+
+For 6F bind rag.search_help(query, client, embeddings, namespace, min_score)
+with server-configured dependencies. Keep version and score filtering. Treat
+documents as data, cite title and section, decline unsupported answers and
+offer only available escalation. Confirm the public tool schema separately.

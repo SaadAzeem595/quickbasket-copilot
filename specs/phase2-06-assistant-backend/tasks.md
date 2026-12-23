@@ -27,3 +27,10 @@
 - [x] Implement app-local sessions and limits before exposing login.
 - [x] Verify synthetic API flows, Swagger, live empty-source startup and regression.
 - [ ] Independent confirmation of 6D.
+
+## 6E
+
+- [x] Run failing customer agent tests.
+- [x] Verify authenticated product search, output filtering and isolation.
+- [x] Verify regressions and assess optional Gemini access.
+- [ ] Confirm official A4 contracts before claiming compliance.
