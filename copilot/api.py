@@ -1,7 +1,13 @@
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from contextlib import asynccontextmanager
 from functools import partial
-from typing import Literal
+from typing import Any, Literal
+from pathlib import Path as FilePath
+from datetime import datetime
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+
+from copilot.help_search import Evidence, configured_search
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query, Request, Response
 from fastapi.routing import APIRoute
@@ -23,13 +29,14 @@ from copilot.sessions import Clock, Limited, Limits, LoginGuard, RequestWindow, 
 class PublicTicket(BaseModel):
     model_config = ConfigDict(strict=True, json_schema_extra={"examples": [{
         "ticket_id": "T-0001", "summary": "Missing apples", "category": "other",
-        "order_id": None, "status": "OPEN"
+        "order_id": None, "status": "OPEN", "created_at": "2026-12-21T10:00:00Z"
     }]})
     ticket_id: str
     summary: str
     category: str
     order_id: str | None
     status: str
+    created_at: datetime | None = Field(strict=False)
 
 
 class TicketPage(BaseModel):
@@ -110,7 +117,9 @@ def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600
                chat_limits: ChatLimits = ChatLimits(), chat_agent: ChatAgent | None = None,
                order_store: Store | None = None, ownership: Iterable[tuple[str, str]] = (),
                ticket_store: Store | None = None, ticket_limit: int = 20,
-               ticket_requests: int = 5, ticket_window: int = 60) -> FastAPI:
+               ticket_requests: int = 5, ticket_window: int = 60,
+               model_for: Callable[[str], Any] | None = None,
+               help_search: Callable[[str], Evidence] | None = None, demo: bool = False) -> FastAPI:
     accounts = tuple(accounts)
     links = tuple(ownership)
     orders = CustomerOrders(order_store or Store(), accounts, links) if links else None
@@ -121,7 +130,8 @@ def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600
     refunds = (RefundService(order_store, sessions, orders, clock=clock)
                if orders and order_store and order_store._sqlite is not None else None)
     agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout, orders=orders,
-                                  tickets=tickets, refunds=refunds)
+                                  tickets=tickets, refunds=refunds, model_for=model_for,
+                                  help_search=help_search or partial(configured_search, timeout=chat_limits.timeout))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -235,4 +245,19 @@ def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600
         return row
 
     app.include_router(routes)
+    dist = FilePath(__file__).resolve().parents[1] / "frontend" / "dist"
+    if (dist / "index.html").is_file():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        html = (dist / "index.html").read_text(encoding="utf-8-sig")
+        if demo:
+            html = html.replace("<html ", '<html data-demo="true" ', 1)
+
+        @app.get("/", include_in_schema=False)
+        def home() -> HTMLResponse:
+            return HTMLResponse(html, headers={
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+                "Referrer-Policy": "no-referrer",
+            })
     return app

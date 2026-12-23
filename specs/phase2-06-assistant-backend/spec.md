@@ -268,3 +268,8 @@ Use a file-backed SQLite Store for FastAPI worker threads. A summary naming
 an order must agree with any supplied order_id. A valid order reference is
 checked even if embedded only in the summary. A malformed ticket ID returns
 422. Status or priority edits remain staff-only. No additional tables.
+## Milestone 1 - 6I
+
+Verify the seven operations across shared sessions, ticket and refund storage,
+provider injection and restart. Add created_at from ticket_events revision 0
+to the REST projection. Avoid fabricated times. Serve only built static assets.

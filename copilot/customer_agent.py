@@ -85,7 +85,7 @@ def customer_turn(sessions: Sessions, token: str, message: str,
 
 def customer_reply(sessions: Sessions, token: str, message: str,
                   lookup: Callable[[str], list[dict]] | None = None, *, model: Any = None,
-                  timeout: float | None = None,
+                  timeout: float | None = None, model_for: Callable[[str], Any] | None = None,
                   orders: CustomerOrders | None = None, tickets: TicketService | None = None,
                   refunds: RefundService | None = None,
                   help_search: Callable[[str], Evidence] | None = None) -> CustomerReply:
@@ -201,7 +201,10 @@ def customer_reply(sessions: Sessions, token: str, message: str,
     )
     if model is None:
         try:
-            model = config.get_model(timeout=timeout) if timeout is not None else config.get_model()
+            if model_for:
+                model = model_for(question)
+            else:
+                model = config.get_model(timeout=timeout) if timeout is not None else config.get_model()
         except Exception:
             return answer_help()
     middleware = [ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")]

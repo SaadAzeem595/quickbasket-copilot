@@ -151,3 +151,6 @@ Start with API tests. Share validated details and a transactional created flag
 with chat. Apply pagination after ownership and order checks. Reuse the peer
 limiter algorithm in a separate customer window. Use synchronous FastAPI
 handlers for SQLite. Run focused, full and temporary loopback checks.
+
+## 6I
+Test the integrated demo and OpenAPI first. Verify isolated restart and the full regression suite.

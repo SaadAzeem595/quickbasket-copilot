@@ -1,0 +1,125 @@
+@import "tailwindcss";
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#162f28;background:#f8faf9;--green:#08754e;--line:#dde6e0;--muted:#566961}
+body{margin:0;font-size:15px}
+button,a{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:600;transition:background .15s;color:var(--green)}
+button:disabled{opacity:.56;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #339566;outline-offset:3px}
+button svg,a svg,.field svg,header svg{width:19px;height:19px;flex:none}
+.primary{background:var(--green);color:white;padding:12px 18px;border-radius:11px}
+.primary:hover:not(:disabled){background:#065d40}
+h1,h2,.brand{font-weight:700;letter-spacing:-.04em;line-height:1.18}
+h1{font-size:clamp(26px,3vw,38px)} h2{font-size:32px}
+p{line-height:1.65;color:var(--muted)}small{display:block;font-size:13px;color:var(--muted)}
+.login,.shell{display:grid;height:100dvh;grid-template-columns:48% 1fr}
+.hero{background:#124b39;color:white;padding:7vh 12% 2vh;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.brand{display:flex;align-items:center;gap:11px;font-size:24px;white-space:nowrap}
+.brand span,.account b,.choices span,.spark{display:grid;place-items:center}
+.brand span{width:40px;height:40px;background:var(--green);color:white;border-radius:13px}
+.hero .brand span{background:#cdf59d;color:#154831}
+.hero h1{font-size:clamp(46px,5vw,78px)}
+.hero h1 span,.eyebrow{color:#c6f39d}
+.eyebrow{letter-spacing:.17em;font-size:12px;font-weight:700;margin-bottom:17px}
+.hero p{color:#deeee7;max-width:420px;margin-top:18px;font-size:18px}
+.hero img{height:36vh;max-width:100%}
+.access{background:white;display:grid;place-items:center;padding:32px}
+.access form{width:min(100%,390px)}
+.access p,.panel p{margin-top:10px}
+label{font-weight:600;display:block;margin:24px 0 8px;font-size:14px}
+.field,.panel :is(input,textarea,select){display:flex;gap:10px;align-items:center;border:1px solid #becfc6;border-radius:11px;color:var(--muted);padding:14px;width:100%;font-weight:400}
+.field:focus-within,.panel :is(input,textarea,select):focus,.compose form:focus-within{outline:2px solid #17875c;outline-offset:2px}
+.field input{flex:1;min-width:0;outline:none;color:#122a22}
+.access .primary,.panel .primary{margin-top:26px;width:100%;min-height:50px}
+.error{color:#ab2828!important;background:#fff1ed;padding:12px;border-radius:10px}
+.shell{grid-template-columns:258px minmax(0,1fr);overflow:hidden}
+aside{display:flex;flex-direction:column;padding:25px 18px;border-right:1px solid var(--line);background:white}
+aside .brand{padding:0 8px;font-size:22px}
+.new{margin:36px 0 22px}
+nav{display:grid;gap:6px}
+nav a,.human{justify-content:start;padding:13px 15px;color:var(--muted);border-radius:10px}
+nav a[aria-current],nav a:hover,.human:hover{background:#e5f5ec;color:#046744}
+.human{margin-top:auto}
+.account{border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;margin-top:14px;padding:22px 6px 0}
+.account b{border-radius:50%;background:#ddf0e7;color:#145c43;width:38px;height:38px;flex:none}
+.account div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.account button{margin-left:auto;padding:9px}
+.workspace{min-height:0;display:flex;flex-direction:column;background:#f9fbfa}
+header,.row,.ticket-list a,dl div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:white;border-bottom:1px solid var(--line);padding:23px 34px;font-size:17px}
+header span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+header svg{width:15px}
+.chat:not([hidden]){display:flex;flex:1;min-height:0;flex-direction:column}
+.thread,.tickets{overflow:auto;min-height:0;flex:1}
+.thread{display:flex;flex-direction:column}
+.welcome{width:min(660px,92%);margin:auto;text-align:center;padding:30px 0}
+.spark{background:#dcf5e7;color:#09734d;width:66px;height:66px;border-radius:22px;margin:0 auto 23px;box-shadow:0 0 0 8px #edf9f3}
+.welcome p{margin:12px auto 32px;font-size:16px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choices button,.panel,.ticket-list,.compose form{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 8px #10332805}
+.choices button{justify-content:start;text-align:left;color:#20382f;gap:14px;padding:18px}
+.choices button:hover,.ticket-list a:hover{border-color:#87b79f;background:#f4fcf7}
+.choices span{width:42px;height:42px;border-radius:12px;background:#e4f5ea;color:#08734a}
+.choices button:nth-child(2) span{background:#fff1d9;color:#955510}
+.choices button:nth-child(3) span{background:#eeeaff;color:#644f99}
+.choices button:nth-child(4) span{background:#e6f2fc;color:#256198}
+.choices button>svg{margin-left:auto;color:#70867a}
+.welcome a{margin-top:28px;font-size:14px}
+.messages,.compose,.sheet{width:min(790px,92%);margin:0 auto}
+.messages{padding:28px 0}
+.messages article{margin:18px 0;overflow-wrap:anywhere}
+.messages p{white-space:pre-wrap;color:#213a30;font-size:16px}
+.mine{background:#daf2e4;padding:13px 18px;border-radius:18px 18px 3px 18px;max-width:85%;width:fit-content;margin-left:auto!important}
+.reply b{display:flex;align-items:center;gap:8px;color:var(--green);margin-bottom:7px}
+.reply svg{width:18px}
+.sources{margin-top:16px;font-size:14px;border-left:3px solid #6fbb96;padding-left:16px}
+summary{cursor:pointer;color:var(--green);margin-top:6px}
+.compose{padding:14px 0 23px}
+.compose form{display:flex;gap:8px;align-items:center;padding:12px 14px 12px 21px;box-shadow:0 5px 22px #123c2c0d;border-color:#cddbd2}
+.compose textarea{flex:1;min-width:0;padding:5px 0;outline:none;resize:none;font-size:16px}
+.compose button{padding:12px}
+.compose>small{text-align:center;margin-top:10px}
+.sheet{padding:44px 0;max-width:880px}
+.sheet h1{font-size:30px}
+.refresh{margin:20px 0;display:flex;font-size:14px}
+.panel{padding:28px;overflow-wrap:anywhere;margin:20px 0}
+.panel label>*{margin-top:7px}
+.panel h2{margin:20px 0;font-size:24px}
+dl div{padding:15px 0;border-top:1px solid var(--line);text-align:right}
+dt{color:var(--muted)}
+.ticket-list a{padding:20px;color:#1c372d}
+.ticket-list a+a{border-top:1px solid var(--line)}
+.ticket-list a div{flex:1;min-width:0;overflow-wrap:anywhere}
+.ticket-list small{margin-top:7px;font-weight:400}
+.status{background:#e0f4e8;color:#106043;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.status,.panel select,dd{text-transform:capitalize}
+.IN_PROGRESS{background:#fff2d5;color:#794310}
+.CLOSED{background:#edf0ef;color:#45534c}
+.pager,.notice{margin-top:20px}
+.notice{padding:12px;background:#e0f4e8;color:#095438;border-radius:12px}
+@media(max-width:850px){
+.login{display:flex;flex-direction:column;background:white}
+.hero{padding:28px 7%}.hero>div:nth-child(2),.hero img{display:none}
+.access{padding:50px 7%}
+.shell{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+aside{display:grid;grid-template-columns:1fr auto auto;padding:10px 14px 0;gap:8px}
+aside .brand{font-size:19px;padding:0;gap:6px}.brand span{width:34px;height:34px}
+.new,.account{margin:0;padding:8px;border:none;font-size:13px}
+.account button{padding:0}.account b,.account div,header,.human{display:none}
+nav{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;padding-bottom:9px;border-bottom:1px solid var(--line)}
+nav a{justify-content:center;font-size:14px;padding:9px}
+.sheet{padding:22px 0}.sheet h1{font-size:23px}
+.choices button{font-size:14px;padding:12px}
+}
+@media(max-width:550px){
+.choices{grid-template-columns:1fr;gap:8px}.choices button{padding:9px 14px}
+.choices span{width:33px;height:33px}.welcome{padding:22px 0}
+.welcome p{font-size:14px;margin:8px 0 18px}.welcome a{margin-top:16px}
+.spark{width:50px;height:50px;margin-bottom:17px}
+.compose{padding:8px 0 12px}.compose form{padding:8px 12px}.compose>small{font-size:12px}
+.panel{padding:18px}.ticket-list a{padding:16px 12px}.ticket-list a>svg{display:none}
+.row .primary{padding:10px;font-size:14px}.field input,.panel :is(input,select,textarea){font-size:16px}
+}
+
+.demo{background:#e0f5ba;color:#1d4b36;font-size:10px;padding:5px 6px;border-radius:6px;letter-spacing:.03em;text-transform:uppercase}
+@media(max-width:850px){.account button{width:36px;height:36px}.account{padding:0}}
+@media(max-width:400px){.new svg{display:none}.new{font-size:12px}.brand{font-size:16px!important}.brand span{width:29px;height:29px}}
+@media(max-width:345px){aside .brand span{display:none}}

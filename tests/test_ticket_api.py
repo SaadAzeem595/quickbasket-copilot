@@ -46,7 +46,8 @@ def test_A8_create(api: tuple) -> None:
     data = {"summary": "Missing milk", "category": "complaint", "order_id": "qb1001"}
     first = client.post(URL, json=data, headers=a)
     assert first.status_code == 201
-    assert first.json() == dict(data, order_id="QB-1001", ticket_id="T-0001", status="OPEN")
+    assert first.json() == dict(data, order_id="QB-1001", ticket_id="T-0001", status="OPEN",
+                                created_at=first.json()["created_at"])
     duplicate = client.post(URL, json=dict(data, summary="MISSING   MILK"), headers=a)
     assert duplicate.status_code == 200 and duplicate.json() == first.json()
     for r in (first, duplicate, client.get(URL, headers=a), client.get(URL + "/T-0001", headers=a)):

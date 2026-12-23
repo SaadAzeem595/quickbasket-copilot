@@ -695,3 +695,25 @@ POST 201 then duplicate 200, scoped listing/detail, identical foreign and
 unknown 404, chat reads and cross-interface duplicates, logout 204 and all
 three revoked calls 401. Provider factories remained unused. Server stopped
 and temporary database removed. No live AI verification needed.
+
+## Milestone 1 - 6I and 7
+
+6H checkpoint 2e6aaa4fffe6ca90b716feafcac381918ccb6984. RED missing
+copilot.demo, then missing web entry point. Integrated the existing search
+provider lazily and exposed ticket creation time from revision zero. Normal
+startup has no demo accounts. Same-origin hosting and a local dev proxy keep
+provider credentials on the backend. Updated two existing ticket assertions
+for the additional REST timestamp. Browser selectors scoped to exact ticket
+text after hidden chat messages also matched.
+
+Final checks from repository root (see README for installation)
+- MIN_SCORE unset for offline verification. Project python -m pytest -q
+  -p no:cacheprovider with fresh basetemp passed 346 in 82.73s.
+- Frontend npm run typecheck, lint and build passed. npm test passed three
+  mocked Chrome journeys. npm reported ESLint 9 support deprecation.
+- uv run --offline --locked --no-sync python -m tests.browser_demo passed
+  against production assets on loopback. Verified invalid login, ownership,
+  product and order tools, cited synthetic help and fallback, chat and REST
+  tickets, confirmed pending refund without issuance, logout, reload and
+  mobile isolation. Captures at 1440x920, 768x1024 and 390x844.
+- No live external model or vector calls needed. Official gaps in specs/phase2.md.

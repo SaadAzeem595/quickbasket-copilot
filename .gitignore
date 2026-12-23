@@ -15,3 +15,10 @@ logs/
 qdrant_data/
 
 .DS_Store
+
+# Web build and local evidence
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/evidence/

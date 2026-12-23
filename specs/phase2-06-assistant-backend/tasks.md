@@ -71,3 +71,6 @@
 - [x] Verify creation, duplicates, ownership, validation, paging and limits.
 - [x] Verify staff lifecycle visibility, chatbot interoperation and OpenAPI.
 - [x] Run full regression and isolated loopback verification.
+
+## 6I
+- [x] Verify integrated customer journey, timestamp and backend regression.

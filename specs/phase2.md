@@ -210,3 +210,19 @@ POST and GET /api/tickets and GET /api/tickets/{ticket_id} reuse A3 sessions,
 A7 ownership and the 5C T3/T7 service. See phase2-06-assistant-backend/spec.md
 and tests/test_ticket_api.py. Verified with synthetic data. Exact official A8
 schemas, statuses and pagination remain pending. No public staff or refund API.
+
+## Milestone 1
+
+Current status supersedes earlier implementation snapshots. 6I and W1-W8
+were exercised against seven API operations with synthetic customers and
+injected providers. FastAPI serves compiled HTML/JS. No cross-origin calls
+are required. See tests/test_milestone.py and frontend/tests/live.spec.ts.
+
+Outstanding official and production decisions
+- A1/A3/A4/A7/A8 credential provisioning, ownership data, session and memory
+  contracts, tool signatures, API schemas and individual W mapping.
+- T-series and G16/G17 official transition, triage, duplicate, rate, staff
+  authorization, approval and escalation rules. No external payments or delivery.
+- A5/K7 authoritative help corpus, E1/E2 evaluation and production calibration.
+- Deployment origin, durable sessions, shared limits and release verification.
+  Dedicated Feature 8 evaluation remains separate.

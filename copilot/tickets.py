@@ -17,7 +17,9 @@ _CREATE = re.compile(
     r"(?:please\s+)?(?:create|open|raise|submit)\s+(?:a\s+)?(?:support\s+)?ticket"
     r"(?:\s*\[(?P<category>\w+)\])?(?:\s*:\s*|\s+for\s+)(?P<summary>.+)", re.I
 )
-_PUBLIC = """SELECT ticket_id,summary,category,order_id,status
+_PUBLIC = """SELECT ticket_id,summary,category,order_id,status,
+             (SELECT occurred_at FROM ticket_events e
+              WHERE e.ticket_id=t.ticket_id AND e.revision=0) AS created_at
              FROM tickets t JOIN ticket_state s USING(ticket_id) WHERE s.owner=?"""
 _ACTIVE = """SELECT ticket_id FROM ticket_state WHERE owner=? AND issue_key=?
              AND status IN ('OPEN','IN_PROGRESS')"""

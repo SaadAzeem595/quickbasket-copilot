@@ -69,7 +69,7 @@ def test_T7_active_scope() -> None:
         message = "Create ticket [complaint]: Missing milk"
         row = service.create_ticket(a, message)
         assert row == dict(ticket_id="T-0002", summary="Missing milk", category="complaint",
-                           order_id=None, status="OPEN")
+                           order_id=None, status="OPEN", created_at=row["created_at"])
         assert store.list_tickets()[1]["priority"] == "normal"
         assert service.get_ticket(b, "T-0002") is service.get_ticket(b, "T-9999") is None
         assert service.staff_update("T-0002", 0, actor="staff", status="IN_PROGRESS")

@@ -1,0 +1,30 @@
+{
+  "name": "quickbasket-support",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "playwright test tests/mock.spec.ts",
+    "accept": "playwright test tests/live.spec.ts"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "lucide-react": "^0.511.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.3.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.48.0",
+    "@playwright/test": "^1.56.0"
+  }
+}

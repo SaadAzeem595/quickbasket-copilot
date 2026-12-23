@@ -2,7 +2,62 @@
 
 QuickBasket staff in Karachi can use this LangChain 1.x copilot to look up orders, check refund eligibility and open support tickets. All data is fictional and refunds are simulated.
 
-## Features and verification
+## Customer web application
+
+Use Python 3.12 or 3.13, uv, Node 24 and npm. Chrome is required for the
+browser tests. From quickbasket-copilot in PowerShell run
+
+```powershell
+uv sync --locked
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+uv run --locked python -m copilot.demo
+```
+
+Choose distinct temporary passwords at the two hidden prompts. Visit
+http://127.0.0.1:8000/ and sign in as demo-a (QB-1001) or demo-b (QB-1002).
+Use fictional data only. Ctrl+C ends the demo and removes its temporary
+SQLite file. Sessions and displayed chats are in memory. Reload to sign in
+again. No provider key is required.
+
+Try `Find bananas`, `Track QB-1001`, `What is the pickup policy?` or
+`Create ticket: Missing apples`. Check My Tickets. With demo-a, send
+`Check refund QB-1001 F-102 damaged` and paste the exact confirmation line
+from the answer within five minutes. This submits a pending request only.
+Demo product/order routing is scripted. Help uses isolated fictional evidence.
+For optional configured model routing set QB_LIVE_MODEL=1 in the launching
+process with backend credentials configured and GROQ_API_KEY unset for Gemini.
+This may incur provider charges. The demo never contacts Pinecone.
+
+### Architecture and development
+
+FastAPI serves the Vite-built React/TypeScript app at / and /assets. Fetch
+uses same-origin /api paths. Hash navigation stores no session credentials.
+For hot reload run `npm.cmd --prefix frontend run dev` in another terminal
+with the demo running. Visit http://127.0.0.1:5173/ using Vite's local proxy.
+The demo badge is added by the built FastAPI page.
+Normal startup uses `uv run uvicorn copilot.api:create_app --factory --host 127.0.0.1 --port 8000`.
+See /docs for the seven API operations. Normal startup has no customer
+accounts or ownership data. Trusted callers must inject these and a shared
+file-backed SQLite Store. Help fails closed without a calibrated MIN_SCORE.
+See [remaining requirements](specs/phase2.md#milestone-1) before deployment.
+
+### Verification
+
+```powershell
+uv run --locked pytest -q
+npm.cmd --prefix frontend run typecheck
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+uv run --locked python -m tests.browser_demo
+```
+
+The last command starts an isolated loopback server and runs Chrome against
+the compiled application. Screenshots are in frontend/evidence (gitignored).
+Use a free port 5173 for mocked tests. See WORKFLOW.md for results.
+
+## Phase 1 features and verification
 
 The canonical suite passed **187 tests** on 18 December 2026 with Python 3.12.13. There were zero failures, skips or errors. These are local offline results including provider failover. Hosted CI and live evaluation scores remain unverified.
 
