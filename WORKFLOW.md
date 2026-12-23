@@ -530,3 +530,33 @@ Separate live Gemini check used configured get_model with Groq disabled for
 the verification process, a synthetic session and SKU F-101. The search
 returned F-101 and the answer contained banana and 220. No live RAG call.
 A4 remains partial. No 6E commit authorized.
+
+### Feature 6F - Customer help integration
+
+Owner approved 6E checkpoint 417833a. Verified a clean application tree.
+No new dependency, environment edit, chat route or 6F commit. See Feature 6
+spec for opt-in retrieval and the terminal evidence boundary.
+
+PowerShell from the application directory
+
+```powershell
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/help-$([guid]::NewGuid())" --tb=line tests/test_customer_rag.py tests/test_customer_agent.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/help-$([guid]::NewGuid())" --tb=line tests/test_customer_rag.py tests/test_customer_agent.py tests/test_rag.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/help-$([guid]::NewGuid())" --tb=line tests
+```
+
+RED missing copilot.help_search at collection in 1.90s. Adjusted 6E registry,
+override, revocation and product rendering assertions for the new contract.
+Corrected matcher encoding, rejected tool fallback and the original ingestion
+settings validation order. GREEN focused 67 passed in 22.09s. Complete suite
+284 passed in 103.74s (268 existing cases plus 16 new cases).
+
+Live smoke via uv run --locked --offline --no-sync python -u - with Gemini
+embeddings and Pinecone quickbasket-help. First embedding failed before writes.
+A 768-dimensional retry passed. Used two fictional Markdown sections and a
+test-only cutoff of 0.74 in qb-6f-3a2420e93b8d4304b29bab04a06cec70.
+The authenticated policy path called search_help, returned violet gate 17
+with Fictional comet guide / Moon boxes (0.8912), declined an unrelated
+question and rejected a confirmed retrieved malicious instruction. No chat
+model authored the excerpts. Deleted only the temporary namespace and verified
+absence in index statistics. Production quickbasket namespace untouched.

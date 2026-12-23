@@ -76,12 +76,21 @@ def get_min_score() -> float:
     return score
 
 
+def get_help_namespace() -> str:
+    """Read the configured help namespace without requiring ingestion settings."""
+    load_dotenv()
+    namespace = os.getenv("PINECONE_NAMESPACE", "").strip()
+    if not namespace:
+        raise _ConfigurationError("Set PINECONE_NAMESPACE for the help index.")
+    return namespace
+
+
 def index_settings() -> tuple[Path, str, int]:
     load_dotenv()
     folder = os.getenv("HELP_DIR", "").strip()
-    namespace = os.getenv("PINECONE_NAMESPACE", "").strip()
-    if not folder or not namespace:
+    if not folder:
         raise _ConfigurationError("Set HELP_DIR and PINECONE_NAMESPACE for the help index.")
+    namespace = get_help_namespace()
     try:
         overlap = int(os.getenv("CHUNK_OVERLAP", ""))
     except ValueError:

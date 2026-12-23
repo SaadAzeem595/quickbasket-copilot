@@ -158,3 +158,12 @@ Official provisioning, ownership, customer tools, chat and tickets remain open.
 Only find_products is registered for customers. See the Feature 6 spec for
 the provisional eight candidates and missing authorization contracts.
 A3 session checks cover turn entry and product lookup. A5/K7 remain deferred.
+
+## Feature 6F - A4 partial, A5/K7 provisional
+
+The Feature 6 spec supersedes the earlier one-tool snapshot. Product and
+help search are bound. See tests/test_customer_rag.py for published evidence,
+citations, refusal and isolation checks. The original 0.65 experiment and
+6F synthetic 0.74 cutoff are not production defaults. Official pages, E1/E2,
+production calibration, remaining tool contracts, ticket handover, full
+language coverage and the K4 Pinecone deviation remain open.

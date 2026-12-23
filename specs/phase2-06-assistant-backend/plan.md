@@ -56,3 +56,14 @@ For 6F bind rag.search_help(query, client, embeddings, namespace, min_score)
 with server-configured dependencies. Keep version and score filtering. Treat
 documents as data, cite title and section, decline unsupported answers and
 offer only available escalation. Confirm the public tool schema separately.
+
+## 6F - Grounding
+
+Start with fake Feature 4 providers and FakeChatModel. Bind search_help to
+rag.search_help and keep the actual match score. Use a deterministic policy
+path and a terminal tool result. Generate source labels in Python. Scope
+clients to the search and keep server configuration out of the tool schema.
+Verify low scores, unpublished hits, duplicates, unsafe content, errors and
+credential-free startup. Run the full suite before isolated synthetic live
+checks. Production needs official pages, calibration and E1/E2 data.
+6G must preserve session binding and serialize only public citation fields.

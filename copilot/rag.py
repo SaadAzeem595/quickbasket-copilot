@@ -164,6 +164,7 @@ def search_help(
     for hit in result["matches"]:
         metadata = dict(hit["metadata"])
         if metadata.get("help_version") == version:
+            metadata["score"] = hit["score"]
             doc = Document(page_content=metadata.pop("text"), metadata=metadata)
             matches.append((doc, hit["score"]))
     return select_chunks(matches, min_score)

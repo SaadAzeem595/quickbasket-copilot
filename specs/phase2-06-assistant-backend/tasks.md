@@ -34,3 +34,10 @@
 - [x] Verify authenticated product search, output filtering and isolation.
 - [x] Verify regressions and assess optional Gemini access.
 - [ ] Confirm official A4 contracts before claiming compliance.
+
+## 6F
+
+- [x] Capture failing retrieval, citation, fallback and isolation tests.
+- [x] Bind the second tool and verify grounding and existing functionality.
+- [x] Verify isolated live retrieval and cleanup if providers are available.
+- [ ] Obtain official corpus, threshold calibration and independent review.

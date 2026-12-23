@@ -112,3 +112,47 @@ candidate list. No complete official signatures are available.
   and no extra fields. Return only sku, name, category, price and in_stock from
   valid catalogue rows. Hide lookup errors. Keep staff tools and API unchanged.
 - A8 No model or index initialization at API startup. No public chat route.
+
+## 6F - Customer help search
+
+Guide A4 (p3 section 7), A5 (pp1,3,8 sections 2,7,16) and K7 (pp1,3
+sections 2,6) govern tool count, evidence before policy answers and misses.
+The following interface is provisional. Official A4 signatures remain open.
+
+- A4 Register only find_products and search_help(query: str). Require 1-1000
+  nonblank characters and reject extra fields. Only trusted Python selects
+  the index, namespace, embeddings and threshold. Recheck the session.
+- A5 Retrieve before answering policy requests. Render exact public excerpts
+  and citations from the current published version. Never accept model-proposed
+  claims or source IDs. Keep at most three distinct excerpts of up to 800
+  characters with actual title and heading. Keep score internal. Hide paths.
+- K7 Require explicit MIN_SCORE approval. Distinguish insufficient evidence,
+  missing configuration and provider errors internally. Return a safe local
+  support referral without claiming any action. Match language where possible.
+- A3 Treat evidence as data only. Do not pass it into an executable model
+  loop. No change to identity, permissions, refunds or tickets. No API changes.
+
+### 6F implementation and 6G handoff
+
+The 6E table is historical. The current two tools are find_products and
+search_help. Six candidates remain excluded. The 6F search tool uses the
+masked original question even if a generated query differs. Its internal
+artifact is Evidence(status, citations). Each Citation has title, heading,
+excerpt and internal score. Do not serialize the score or raw metadata to
+customers. No stable source ID is required or generated. Feature 4 selects
+the version at lookup time. Repeated title, heading and excerpt triples collapse.
+
+Known policy terms invoke the tool directly. Other turns may call it through
+the existing agent. Only application-rendered product facts or cited extracts
+are used for factual answers. The model cannot author the final policy text.
+Fallback messages support English, Urdu and Roman Urdu. Excerpts remain in
+the source language. Content checks are conservative, not a guarantee that
+all malicious or incorrect text is detectable. Keep the public corpus curated.
+
+Trusted callers may inject HelpSearch(...).search for isolated verification.
+Only pass help_search=configured_search to customer_turn after approving
+MIN_SCORE for the official corpus. Without injection, policy answers fail
+closed. The configured binding reads the existing namespace, score and provider
+settings lazily. Internal statuses are ok, insufficient, unavailable and
+unconfigured. 6G must preserve the session checks, expose only verified public
+fields and confirm a response schema before adding chat. No ticket action.
