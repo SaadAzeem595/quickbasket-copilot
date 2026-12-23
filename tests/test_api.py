@@ -26,3 +26,15 @@ def test_A8_docs(app: FastAPI) -> None:
         response = client.get("/docs")
     assert response.status_code == 200
     assert "SwaggerUIBundle" in response.text
+
+
+def test_A8_health_without_credentials(app: FastAPI) -> None:
+    with TestClient(app) as client:
+        response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == {"status": "ok"}
+
+
+def test_A8_health_openapi(app: FastAPI) -> None:
+    assert "get" in app.openapi()["paths"]["/api/health"]

@@ -428,3 +428,25 @@ temporary roots passed tests/test_api.py (2 in 0.46s) and tests excluding
 test_api.py (228 in 44.25s). With dotenv disabled and provider keys empty,
 Uvicorn factory startup without reload served Swagger HTML at /docs with
 HTTP 200 on loopback. Server stopped. Independent review remains open.
+
+### Feature 6B - Provisional A8 health
+
+The Guide confirms the path. The owner approved the provisional unauthenticated
+GET returning HTTP 200 application/json {"status":"ok"} for liveness only.
+No provider or database calls. Leave changes uncommitted for review.
+
+```powershell
+Set-Location 'D:\SMIT-QuickBasket\SMIT-QuickBasket\quickbasket-copilot'
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/health-$([guid]::NewGuid())" --tb=line tests/test_api.py -k A8_health
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/health-$([guid]::NewGuid())" --tb=line tests
+```
+
+Focused before implementation: 2 failed (404 and absent schema path), 2 deselected in 0.87s.
+After implementation: 2 passed, 2 deselected in 1.16s.
+Full rerun after interruption: 232 passed in 40.43s including the previous 230.
+
+With dotenv disabled and provider keys removed, the project interpreter ran
+python -m uvicorn copilot.api:create_app --factory --host 127.0.0.1 --port 18006.
+Live GET checks returned 200 for /api/health (exact JSON and content type),
+/openapi.json (GET operation present) and /docs (SwaggerUIBundle present).
+Stopped the verification server.
