@@ -52,3 +52,9 @@
 ## 5B integration
 
 - [x] Verify three-tool registry, authenticated order chat and 6F/6G compatibility.
+
+## 5C
+
+- [x] Verify failing tool and confirmation tests.
+- [x] Verify six tools, isolation, chat, handover and fail-closed errors.
+- [x] Run complete suite and isolated live check when available.

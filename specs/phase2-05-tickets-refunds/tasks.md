@@ -38,3 +38,10 @@ The following tasks await approval and the respective contract gates.
 - [x] Verify trusted associations, denials, field filtering and isolation.
 - [x] Run full regression and assess synthetic Gemini access.
 - [ ] Obtain authoritative production associations and field contract.
+
+## 5C
+
+- [x] Record failing lifecycle, ownership and duplicate tests.
+- [x] Verify transitions, priority, history, concurrency and rollback.
+- [x] Verify scoped creation, retrieval, ordering and legacy compatibility.
+- [ ] Obtain authoritative T3, T4, T6 and T7 contracts.

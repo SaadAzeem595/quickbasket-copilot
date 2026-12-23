@@ -200,3 +200,20 @@ production provisioning, automatic policy translation or new tools.
 See ../phase2-05-tickets-refunds/spec.md for the provisional order scope.
 The third customer tool accepts order_id only. The session supplies the
 identity. A4 remains partial. Preserve 6F policy and 6G HTTP contracts.
+
+## 5C - Provisional customer ticket tools
+
+- A4 Register create_ticket(summary, category="other", order_id=None),
+  list_tickets() and get_ticket(ticket_id) alongside the previous three.
+  No identity, priority, confirmation flag, transition or refund parameters.
+- A3/A7 Resolve the token again for every operation. Reject mismatched details.
+  Bound lists to newest first by insertion order (configurable default 20).
+  Unknown and foreign IDs receive the same denial.
+- T4/K7 A single explicit command such as "Create ticket: Missing milk" or
+  "Create ticket [complaint]: Missing milk QB-9101" confirms exactly the
+  stated summary, category and optional order. No conversational yes, model
+  assertion, help page or retrieval miss can grant permission. Human requests
+  without details receive instructions. Do not claim notification or assignment.
+  Render committed IDs only. Report failed writes clearly.
+- A8 Reuse authenticated chat. No public ticket endpoint, memory or external
+  integration. The caller supplies a trusted SQLite Store. Fail closed without it.

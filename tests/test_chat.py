@@ -88,6 +88,8 @@ def test_A4_single_turn() -> None:
                 assert "unique banana" not in str(model.received_messages)
                 if model is models[-1]:  # get_order rejects query in place of order_id.
                     assert model.call_count == 1 and "Order unavailable" in response.json()["answer"]
+                elif model is models[2]:
+                    assert model.call_count == 1 and "not created" in response.json()["answer"]
                 else:
                     assert model.received_messages[-1][-1].status == "error"
 

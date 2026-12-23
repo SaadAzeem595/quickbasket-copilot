@@ -5,11 +5,15 @@ import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager, nullcontext
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from copilot.config import store_today
 from copilot.safety import mask_pii
+
+
+TICKET_CATEGORIES = ("order_status", "refund", "delivery_problem", "product_question", "complaint", "other")
+TICKET_PRIORITIES = ("low", "normal", "high", "urgent")
 
 
 def normalize_order_id(text: str) -> str | None:
@@ -41,6 +45,15 @@ class Store:
             db.execute("""CREATE TABLE IF NOT EXISTS refunds (
                 refund_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, sku TEXT NOT NULL,
                 reason TEXT, amount INTEGER, UNIQUE(order_id, sku))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS ticket_state (
+                ticket_id TEXT PRIMARY KEY REFERENCES tickets(ticket_id),
+                owner TEXT, issue_key TEXT, status TEXT NOT NULL, revision INTEGER NOT NULL)""")
+            db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS active_customer_issue
+                ON ticket_state(owner, issue_key) WHERE status IN ('OPEN', 'IN_PROGRESS')""")
+            db.execute("""CREATE TABLE IF NOT EXISTS ticket_events (
+                ticket_id TEXT REFERENCES tickets(ticket_id), revision INTEGER,
+                status TEXT NOT NULL, priority TEXT NOT NULL, actor TEXT NOT NULL,
+                occurred_at TEXT NOT NULL, PRIMARY KEY(ticket_id, revision))""")
         return store
 
     @contextmanager
@@ -51,6 +64,7 @@ class Store:
             connection = closing(sqlite3.connect(source)) if isinstance(source, Path) else nullcontext(source)
             with connection as db, db:
                 db.row_factory = sqlite3.Row
+                db.execute("PRAGMA foreign_keys = ON")
                 if write:
                     db.execute("BEGIN IMMEDIATE")
                 yield db
@@ -155,29 +169,49 @@ class Store:
                               VALUES (:refund_id, :order_id, :sku, :reason, :amount)""", record)
         return dict(ok=True, refund_id=number, amount=check["amount"])
 
-    def create_ticket(self, summary: str, category: str, priority: str,
-                      order_id: str | None = None) -> dict:
+    def _ticket_record(self, summary: str, category: str, priority: str,
+                       order_id: str | None) -> dict:
         if not summary.strip() or len(summary) > 200:
             return dict(ok=False, error="Summary must be 1 to 200 characters.")
-        if category not in ("order_status", "refund", "delivery_problem",
-                            "product_question", "complaint", "other"):
+        if category not in TICKET_CATEGORIES:
             return dict(ok=False, error="Invalid category.")
-        if priority not in ("low", "normal", "high", "urgent"):
+        if priority not in TICKET_PRIORITIES:
             return dict(ok=False, error="Invalid priority.")
         if order_id is not None:
             order_id = normalize_order_id(order_id)
             if order_id not in self._orders:
                 return dict(ok=False, error="Unknown order.")
-        record = dict(summary=mask_pii(summary), category=category, priority=priority,
-                      order_id=order_id)
+        return dict(summary=mask_pii(summary), category=category, priority=priority, order_id=order_id)
+
+    @staticmethod
+    def _ticket_event(db: sqlite3.Connection, ticket_id: str, actor: str) -> None:
+        db.execute("""INSERT INTO ticket_events (ticket_id,revision,status,priority,actor,occurred_at)
+                      SELECT ticket_id,revision,status,priority,?,?
+                      FROM ticket_state JOIN tickets USING(ticket_id) WHERE ticket_id=?""",
+                   (actor, datetime.now(UTC).isoformat(), ticket_id))
+
+    @staticmethod
+    def _insert_ticket(db: sqlite3.Connection, record: dict, owner: str | None = None,
+                       issue_key: str | None = None) -> str:
+        count = db.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+        number = f"T-{count+1:04d}"
+        db.execute("""INSERT INTO tickets (ticket_id, summary, category, priority, order_id)
+                      VALUES (:ticket_id, :summary, :category, :priority, :order_id)""",
+                   dict(ticket_id=number, **record))
+        db.execute("""INSERT INTO ticket_state (ticket_id,owner,issue_key,status,revision)
+                      VALUES (?,?,?,'OPEN',0)""", (number, owner, issue_key))
+        Store._ticket_event(db, number, "customer" if owner else "staff")
+        return number
+
+    def create_ticket(self, summary: str, category: str, priority: str,
+                      order_id: str | None = None) -> dict:
+        record = self._ticket_record(summary, category, priority, order_id)
+        if "error" in record:
+            return record
         if self._sqlite is None:
             number = f"T-{len(self._tickets)+1:04d}"
             self._tickets.append(dict(ticket_id=number, **record))
         else:
             with self._database(write=True) as db:
-                count = db.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
-                number = f"T-{count+1:04d}"
-                db.execute("""INSERT INTO tickets (ticket_id, summary, category, priority, order_id)
-                              VALUES (:ticket_id, :summary, :category, :priority, :order_id)""",
-                           dict(ticket_id=number, **record))
+                number = self._insert_ticket(db, record)
         return dict(ok=True, ticket_id=number)

@@ -125,3 +125,28 @@ QB identifier per turn is supported. Conflicting requests and unavailable
 orders receive "Order unavailable. Please contact customer support." without
 citations. Individual order requests never fall back to help retrieval.
 Ticket ownership, transitions and human handover remain separate decisions.
+
+## 5C - Provisional lifecycle and handover
+
+Guide section 8 and the matrix describe T3, T4, T6 and T7. The owner approved
+these development rules pending official definitions. They supersede the
+earlier implementation holds for this slice only.
+
+- T3 New SQLite tickets start OPEN. Only trusted staff code may change OPEN to
+  IN_PROGRESS, IN_PROGRESS to RESOLVED, RESOLVED to CLOSED or back to
+  IN_PROGRESS. CLOSED is terminal. Reject stale revisions and invalid edges.
+  Record actor, UTC time, status and priority atomically for each change.
+- A7 Bind ownership to the customer ID resolved from the verified session.
+  Recheck linked order access on reads. Reject unsupported
+  summaries, categories and inaccessible order links. Keep legacy unowned rows
+  invisible. Customer projection is ticket_id, masked summary, category,
+  optional order_id and status. No owner, priority, revision or history.
+- T7 Normalize masked summary by case folding and whitespace collapse. Match
+  owner, summary, category and canonical optional order exactly. Reuse OPEN
+  or IN_PROGRESS matches. No semantic matching. Reject reopening into a
+  conflicting active issue. Concurrent duplicates share one committed ID.
+- T4/T6 Use existing summary bounds (1-200), categories and normal priority.
+  Staff may set low, normal, high or urgent. No automated triage, SLA or
+  external notification. Human handover means a persisted support request.
+- X3 Preserve staff fields and numbering. Add tables without changing legacy
+  records. Creation, ownership, initial history and duplicate checks are atomic.

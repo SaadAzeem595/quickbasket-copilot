@@ -183,3 +183,14 @@ help search and scoped order status are enabled. A4 is partial (3 of 8
 candidates). A7 is verified for get_order with synthetic links only. The
 remaining tools, official field contract, trusted production data and ticket
 authorization are open. Staff access and SQLite schemas are unchanged.
+
+## 5C - Provisional ticket lifecycle and human handover
+
+Supersedes the 5B registry snapshot. A4 is partial at six of eight candidates.
+A7 covers owned tickets and rechecks linked orders. T3 transitions, T4/T6
+priority restrictions and T7 active duplicates follow user-approved rules.
+K7 fallback offers explicit handover without automatic writes. Evidence is
+in tests/test_tickets.py and WORKFLOW.md. Official contracts, production
+provisioning and corpus evaluation remain pending. Feature 5D requires refund
+authorization and approval rules. Feature 6H can reuse scoped reads once its
+public request, response and pagination contracts are approved.

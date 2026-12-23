@@ -130,3 +130,10 @@ uv run --locked --offline --no-sync python -c $demo
 Inject validated order access into the existing customer agent. Bind the
 tool per turn and check the session again before returning a terminal result.
 Keep order information out of model-generated prose and shared memory.
+
+## 5C plan
+
+Use isolated chat tests before binding session-scoped tools. Match explicit
+single-turn requests in Python, dispatch confirmed writes without model
+rewriting and keep tool replies terminal. Verify fake attempts at escalation,
+then all regressions and optional synthetic Gemini interaction.

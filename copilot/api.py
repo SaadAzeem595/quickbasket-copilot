@@ -14,6 +14,7 @@ from copilot.chat import ChatAgent, ChatGuard, ChatLimits
 from copilot.customer_agent import customer_reply
 from copilot.ownership import CustomerOrders
 from copilot.store import Store
+from copilot.tickets import TicketService
 from copilot.sessions import Clock, Limited, Limits, LoginGuard, Sessions, utc_now
 
 
@@ -58,11 +59,14 @@ def current_customer(request: Request, token: str = Depends(bearer_token)) -> st
 def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600,
                limits: Limits = Limits(), clock: Clock = utc_now,
                chat_limits: ChatLimits = ChatLimits(), chat_agent: ChatAgent | None = None,
-               order_store: Store | None = None, ownership: Iterable[tuple[str, str]] = ()) -> FastAPI:
+               order_store: Store | None = None, ownership: Iterable[tuple[str, str]] = (),
+               ticket_store: Store | None = None, ticket_limit: int = 20) -> FastAPI:
     accounts = tuple(accounts)
     links = tuple(ownership)
     orders = CustomerOrders(order_store or Store(), accounts, links) if links else None
-    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout, orders=orders)
+    sessions = Sessions(lifetime, clock)
+    tickets = TicketService(ticket_store, sessions, orders=orders, limit=ticket_limit) if ticket_store else None
+    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout, orders=orders, tickets=tickets)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -72,7 +76,6 @@ def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600
             app.state.chat_guard.close()
 
     app = FastAPI(lifespan=lifespan)
-    sessions = Sessions(lifetime, clock)
     app.state.sessions = sessions
     app.state.chat_guard = ChatGuard(chat_limits, clock)
     guard = LoginGuard(Authenticator(accounts), limits, clock)

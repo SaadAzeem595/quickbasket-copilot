@@ -619,3 +619,31 @@ provider timeout 45s. A requesting B's order reached the scoped tool once and
 received the generic denial. B received the correct cancelled status. Product
 price verified with Gemini. In-memory fake retrieval returned a cited fictional
 answer. No Pinecone access or lasting credentials. Normal timeout unchanged.
+
+## 5C - Customer ticket verification
+
+The provisional T3/T4/T6/T7 and A4/A7/K7 criteria are in the two 5C specs.
+Pass a file-backed Store._open_sqlite(path) as ticket_store to create_app
+for threaded chat. Configure trusted accounts and order links separately.
+Use "Create ticket: Missing apples", "List my tickets" and "Show ticket T-0001"
+with the returned ID. Chat renders only ID, category and status. Staff use
+TicketService.staff_ticket then staff_update with revision and trusted actor.
+No staff authorization endpoint or external delivery is provided.
+
+RED tests/test_tickets.py failed collection before copilot.tickets existed.
+The first integration run had 148 passes and one failure for invalid tool input.
+Additional tests exposed lost order authorization and fake IDs in excerpts.
+Reads now recheck linked orders and the evidence filter excludes ticket IDs
+and command patterns. Stored ticket details never come from retrieved text.
+
+GREEN from quickbasket-copilot in PowerShell
+
+    uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/tickets-$([guid]::NewGuid())" --tb=line tests/test_tickets.py tests/test_customer_agent.py tests/test_chat.py tests/test_ownership.py tests/test_customer_rag.py tests/test_persistence.py tests/test_store.py
+    uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/tickets-$([guid]::NewGuid())" --tb=line tests
+
+151 focused passed in 7.39s. All 315 passed in 24.30s (306 baseline plus
+nine grouped tests). Two existing test files reflect the expanded registry.
+Live Gemini via TestClient with two temporary synthetic accounts verified
+owner detail, listing and cross-owner denial. Direct commands persisted one
+SQLite ticket across two identical requests. Unsupported policy fallback
+created none. No notification claims, Pinecone writes or retained test DB.

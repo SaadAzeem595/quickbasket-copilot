@@ -51,3 +51,12 @@ refunds, with no account or order tables for foreign keys. Reuse Store for
 order reads and the existing session resolver at tool execution. Test the
 same chat entry with two logins. Run focused and complete offline tests
 before optional synthetic Gemini checks. Production requires trusted links.
+
+## 5C plan
+
+Test isolated memory databases, file restart and concurrent writers first.
+Reuse Store validation, masking, ID allocation and BEGIN IMMEDIATE. Add current
+state with a unique active owner/issue index and append-only event history.
+Require expected revision on trusted staff edits. Exercise forced rollback,
+cross-owner reads and reopening collisions. Defer refund approval to 5D and
+customer HTTP ticket endpoints to 6H.
