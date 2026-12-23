@@ -143,3 +143,12 @@ checks in tests/test_auth.py. See phase2-06-assistant-backend/spec.md.
 The earlier A1 and A8 rows describe the public API gap. A8 factory and
 provisional health are verified. Official credential fields, account source,
 public login responses, session lifecycle and ownership remain unresolved.
+
+## Feature 6D - A1, A3, A8 and minimal G16
+
+Supersedes earlier login readiness rows for the provisional interface only.
+See phase2-06-assistant-backend/spec.md and tests/test_sessions.py. Synthetic
+accounts verify login, process-local Bearer sessions, logout and temporary
+lockout. Five failures and ten minutes follow P4 section 10 and P5 section 12.
+Window, peer limits, HTTP contracts and session lifetime are provisional.
+Official provisioning, ownership, customer tools, chat and tickets remain open.

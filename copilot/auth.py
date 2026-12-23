@@ -18,7 +18,7 @@ class CustomerAccount(BaseModel):
     password_hash: str = Field(repr=False, exclude=True)
 
 
-class _Credentials(BaseModel):
+class Credentials(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
 
     customer_id: CustomerId
@@ -38,7 +38,7 @@ class Authenticator:
     def verify(self, **fields: object) -> str | None:
         """Return only the stored ID, or None for any rejected credentials."""
         try:
-            credentials = _Credentials.model_validate(fields)
+            credentials = Credentials.model_validate(fields)
         except ValidationError:
             return None
 

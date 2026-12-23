@@ -1,11 +1,11 @@
 # Feature 6 - Assistant backend
 
-Scope approved for the A8 factory and provisional 6B health check. See ../phase2.md and the QuickBasket Phase 2 Guide pages 4, 8 and 9 (sections 9, 16 and 17).
+Initial scope covered the A8 factory and provisional 6B health check. See ../phase2.md and the QuickBasket Phase 2 Guide pages 4, 8 and 9 (sections 9, 16 and 17).
 
 - A8 factory. Calling copilot.api:create_app without arguments returns a FastAPI application offline without Gemini or Pinecone credentials.
 - A8 docs. FastAPI TestClient receives HTTP 200 and Swagger UI HTML at /docs.
 
-A1, A3 and A7 await login, session and ownership contracts. A4 awaits tool signatures and A5/K7 need customer search integration. Remaining A8 login, chat and personal ticket JSON contracts stay pending. No refund workflow, frontend or production safeguards in this change.
+See 6D for provisional login and sessions. Ownership, tools, chat and tickets remain pending.
 
 ## 6B - A8 liveness
 
@@ -24,7 +24,7 @@ The Guide requires equivalent login failures (A1, p4 section 10) and JSON login
 (A8, p4 section 9). A3 (pp4,8 sections 10,16) requires random Bearer tokens
 and session-derived identity. A7 (pp3-5 sections 7,10,12) scopes order tools
 to the session. G16 (pp4-5 sections 10,12) locks an ID for ten minutes on
-the fifth failure. G16 is future work.
+the fifth failure. 6D covers only login protection.
 
 ### Existing contracts
 
@@ -53,7 +53,7 @@ before authentication. No hardcoded production secrets or public partial login.
   invalid stored hashes. No credential values in exceptions, logs or traces.
 - A1 failure. Return None for all internal failures. At public login integration test identical status, headers and body for unknown ID and bad
   password. Proposed body is {"detail":"Invalid credentials"} with HTTP 401.
-- A1 validation. At future HTTP integration missing, malformed or extra fields yield 422 with only
+- A1 validation. At HTTP integration missing, malformed or extra fields yield 422 with only
   {"detail":"Invalid request"}. Suppress validation input echoes. Test for
   secret leakage on success and failure using synthetic markers.
 - A8 continuity. Health and Swagger remain accessible offline. Keep login out
@@ -64,5 +64,28 @@ before authentication. No hardcoded production secrets or public partial login.
 Authenticator.verify accepts customer_id and password keyword fields and returns
 the stored ID or None. Only hashes matching the current PasswordHasher default
 profile are supported. Review the profile before dependency upgrades or importing
-accounts. The internal contract is provisional. Public A1 responses, account
-provisioning and A3 session issuance remain pending.
+accounts. The internal contract is provisional. At the 6C checkpoint public A1 responses, account
+provisioning and A3 session issuance were pending.
+
+## 6D - Owner-approved provisional interface
+
+The Guide requirements above establish A1, A3 and G16. HTTP shapes and
+operational settings below are development decisions pending official review.
+
+- A1/A8 POST /api/login accepts exactly the 6C JSON fields. Return sanitized
+  422 or generic 401 as above. Only a verified ID can receive 200 with
+  access_token, token_type "bearer", expires_in (configured seconds, default
+  3600) and Cache-Control no-store. Empty account injection denies all logins.
+- A3 Generate secrets.token_urlsafe(32), retain only SHA-256 digests with ID
+  and absolute UTC expiry per app in memory. Remove expired entries on use.
+  Resolve identity solely through Authorization Bearer. Reject missing,
+  malformed, unknown, expired or revoked credentials with 401 and
+  WWW-Authenticate Bearer. POST /api/logout revokes one session with empty
+  204. Concurrent revocations succeed once. Restart invalidates all tokens.
+- G16 Fifth failure locks the exact case-sensitive ID for ten minutes.
+  Provisional rolling window 15 minutes. Return generic 429 on subsequent
+  locked attempts or above 30 requests per peer per window. Reset ID failures
+  on success. Use identical handling for unknown IDs. Bound each tracking map
+  at 4096 keys and deny new entries at capacity until cleanup. All limits configurable.
+- No credentials or raw tokens in logs. No demo accounts at startup. Verify
+  isolation, redaction, health, Swagger and Bearer schema before acceptance.

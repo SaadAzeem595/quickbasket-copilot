@@ -19,4 +19,11 @@
 - [x] Write failing synthetic validation, confidentiality and verification tests.
 - [x] Implement internal verification and run focused and regression tests.
 - [ ] Confirm trusted record source and provisioning before real account use.
-- [ ] Obtain separate 6D approval before session work or public login.
+- [x] Obtain separate 6D approval before session work or public login.
+
+## 6D
+
+- [x] Run failing login, session, authorization, logout and protection tests.
+- [x] Implement app-local sessions and limits before exposing login.
+- [x] Verify synthetic API flows, Swagger, live empty-source startup and regression.
+- [ ] Independent confirmation of 6D.

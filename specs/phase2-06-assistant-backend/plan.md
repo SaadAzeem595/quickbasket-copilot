@@ -2,7 +2,7 @@
 
 Use uv to add FastAPI and Uvicorn and declare the existing HTTPX client for tests. Exercise the factory from a temporary directory with provider keys removed and dotenv disabled. Confirm failure before adding copilot/api.py. Return a fresh FastAPI instance with default documentation. Avoid importing agent or persistence code.
 
-Run focused pytest checks and the full offline suite against the 228-test baseline. Launch locally with uv run uvicorn copilot.api:create_app --factory --reload and check /docs on port 8000.
+Run focused pytest checks and the full offline suite against the 228-test baseline. Launch locally with uv run uvicorn copilot.api:create_app --factory --reload --no-proxy-headers and check /docs on port 8000.
 
 ## 6B - Provisional liveness check
 
@@ -12,7 +12,7 @@ Start from the application directory in PowerShell.
 
 ```powershell
 Set-Location 'D:\SMIT-QuickBasket\SMIT-QuickBasket\quickbasket-copilot'
-uv run uvicorn copilot.api:create_app --factory --reload
+uv run uvicorn copilot.api:create_app --factory --reload --no-proxy-headers
 ```
 
 ## 6C - Approved internal verifier
@@ -23,18 +23,24 @@ hashes, identity integrity and redaction. Implement only an internal lookup
 and verifier. Run focused tests and the full suite. Defer persistent storage
 until provisioning and any migration are explicitly authorized.
 
-## 6D handoff proposal only
+## 6D - Approved provisional sessions
 
-Bind the verified ID to a fresh opaque 32-byte cryptographically random token.
-Propose a server-side token digest and ID with a 30-minute absolute expiry,
-revocation on logout and no refresh. Return HTTP 200 with only access_token,
-token_type ("Bearer") and expires_in (1800 seconds), with Cache-Control no-store.
-Approve lifecycle and storage before exposing login. Test expiry, revocation,
-missing and forged tokens and generic login errors before release.
+Start with failing A1/A3/A8/G16 tests using injected synthetic accounts and a
+UTC clock. Keep session mutation under a lock separate from login checks.
+Serialize password attempts in a worker thread for atomic failure counting and
+bounded Argon2 memory use. Check the peer limit before password work. Use the
+6C credential model and verifier. Test concurrent revocation, time boundaries,
+Swagger, live empty-source startup and the complete suite.
 
-Resolve Authorization Bearer tokens server-side. Pass the resolved ID to order,
-ticket and agent tool checks. Ignore identity claims from requests or model
-text. Require explicit ownership records and deny access when absent. Treat
-foreign and unknown orders alike. Never expose unfiltered list_tickets.
-Future G16 should check lock state before verification, count failures per ID
-atomically and preserve generic responses during lockout.
+Run a single worker with --no-proxy-headers for direct connections. Use only
+explicitly trusted proxies if forwarding is needed. Restart clears sessions
+and limits. Serve over TLS outside local tests. Future tools must receive
+the dependency's verified ID and require explicit ownership records.
+
+Configure create_app(accounts=..., lifetime=..., limits=Limits(...)) in an
+application factory. Lifetime, window and lockout are seconds. Inject trusted
+CustomerAccount records only. No-argument startup uses an empty account set.
+Synthetic records exist only in tests/test_sessions.py and tests/test_auth.py.
+The per-peer dependency runs after JSON parsing. It limits credential attempts,
+not traffic volume or malformed JSON parsing. Session cleanup is lazy on issue
+and lookup. This single-process design serializes login verification.

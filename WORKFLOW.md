@@ -485,3 +485,28 @@ was absent. Repeating after implementation passed 7 in 10.50s. API checks
 passed 4 in 1.21s. Full regression passed 239 in 61.01s including the original
 232. Dummy verification was checked by call inspection without timing claims.
 Official A1 login and A3 session checks remain open. No commit authorized.
+
+### Feature 6D - Provisional session and login API
+
+Owner approved 6C checkpoint 62781dd. Clean application status after commit.
+Git reported loose object unlink warnings. Connectivity check passed.
+No 6D commit authorized. See the 6D spec for G16 and provisional settings.
+
+PowerShell from the application directory
+
+```powershell
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/session-$([guid]::NewGuid())" --tb=line tests/test_sessions.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/session-$([guid]::NewGuid())" --tb=line tests/test_sessions.py tests/test_api.py tests/test_auth.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/session-$([guid]::NewGuid())" --tb=line tests
+```
+
+RED collection failed on absent current_customer (0.87s). First focused run
+passed 20 in 6.21s. After adding default lifetime, rolling window and concurrent
+login checks, focused passed 23 in 5.84s. Full suite passed 251 in 26.51s
+including 239 prior tests. Synthetic account success used TestClient only.
+
+Live project Python ran -m uvicorn copilot.api:create_app --factory
+--no-proxy-headers --host 127.0.0.1 --port 18006 with dotenv disabled and
+Gemini, Google and Pinecone keys removed. Health, Swagger UI and OpenAPI
+returned 200. Verified login and logout operations and HTTP Bearer scheme.
+Empty-source login and unauthenticated logout returned 401. Server stopped.
