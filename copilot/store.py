@@ -27,13 +27,13 @@ class Store:
         self._products = {row["sku"]: row for row in products}
         self._tickets: list[dict] = []
         self._refunds: list[dict] = []
-        self._path: Path | None = None
+        self._sqlite: Path | sqlite3.Connection | None = None
 
     @classmethod
-    def _open_sqlite(cls, path: Path, *, today: str | None = None) -> "Store":
-        """Internal Stage A storage for existing Phase 1 records only."""
+    def _open_sqlite(cls, path: Path | sqlite3.Connection, *, today: str | None = None) -> "Store":
+        """Use a file or a dedicated in-memory connection owned and closed by the test."""
         store = cls(today=today)
-        store._path = path.resolve()
+        store._sqlite = path.resolve() if isinstance(path, Path) else path
         with store._database(write=True) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS tickets (
                 ticket_id TEXT PRIMARY KEY, summary TEXT, category TEXT,
@@ -45,9 +45,11 @@ class Store:
 
     @contextmanager
     def _database(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
-        assert self._path is not None
+        source = self._sqlite
+        assert source is not None
         try:
-            with closing(sqlite3.connect(self._path)) as db, db:
+            connection = closing(sqlite3.connect(source)) if isinstance(source, Path) else nullcontext(source)
+            with connection as db, db:
                 db.row_factory = sqlite3.Row
                 if write:
                     db.execute("BEGIN IMMEDIATE")
@@ -56,13 +58,13 @@ class Store:
             raise RuntimeError("Store database unavailable.") from None
 
     def list_tickets(self) -> list[dict]:
-        if self._path is not None:
+        if self._sqlite is not None:
             with self._database() as db:
                 return [dict(row) for row in db.execute("SELECT * FROM tickets ORDER BY rowid")]
         return [row.copy() for row in self._tickets]
 
     def list_refunds(self) -> list[dict]:
-        if self._path is not None:
+        if self._sqlite is not None:
             with self._database() as db:
                 return [dict(row) for row in db.execute("SELECT * FROM refunds ORDER BY rowid")]
         return [row.copy() for row in self._refunds]
@@ -93,7 +95,7 @@ class Store:
         return "_".join(reason.lower().replace("-", " ").split())
 
     def check_refund(self, order_id: str, sku: str, reason: str) -> dict:
-        with self._database() if self._path else nullcontext() as db:
+        with self._database() if self._sqlite is not None else nullcontext() as db:
             return self._check_refund(order_id, sku, reason, db)
 
     def _check_refund(self, order_id: str, sku: str, reason: str,
@@ -132,7 +134,7 @@ class Store:
 
     def issue_refund(self, order_id: str, sku: str, reason: str) -> dict:
         # Acquire the writer lock before rechecking eligibility and allocating an ID.
-        with self._database(write=True) if self._path else nullcontext() as db:
+        with self._database(write=True) if self._sqlite is not None else nullcontext() as db:
             check = self._check_refund(order_id, sku, reason, db)
             if not check["eligible"]:
                 return dict(ok=False, error=check["message"])
@@ -164,7 +166,7 @@ class Store:
                 return dict(ok=False, error="Unknown order.")
         record = dict(summary=mask_pii(summary), category=category, priority=priority,
                       order_id=order_id)
-        if self._path is None:
+        if self._sqlite is None:
             number = f"T-{len(self._tickets)+1:04d}"
             self._tickets.append(dict(ticket_id=number, **record))
         else:

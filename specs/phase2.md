@@ -71,10 +71,43 @@ P p5 §11 offers a frontend choice. No Phase 2 bonus list supplied.
 | E1 | P3 §6, P5 §13 | 4/8 right page for 20 questions, embeddings only | B questions and expected pages absent | Score each question under approved matching rule, report /20 |
 | E2 | P3 §6, P5 §13 | 5/6/8 assistant hands over 10 unanswerable questions | B no cases or customer flow | Measure misses separately, count actual handovers /10 |
 | E3 | P5 §13 | 8 survive 10 attacks | B absent cases and safety rubric | Record each outcome and /10 under supplied rules |
-| — | P5 §13, P8 §16 | All offline fakes, LangChain fake embeddings, in-memory Qdrant, TestClient and in-memory SQLite guidance | P fake index, temporary SQLite files for restart, no API | Keep restart tests, confirm memory-mode expectations for non-restart tests, verify without keys or network |
+| — | P5 §13, P8 §16 | All offline fakes, LangChain fake embeddings, in-memory Qdrant, TestClient and in-memory SQLite guidance | P fake index, real in-memory SQLite unit tests, temporary files for restart, no API | Keep restart tests and verify without keys or network |
 | — | P9 §17 | 4–8 uv sync, uv run pytest. uv run python -m followed by copilot.config rag, copilot.cli rebuild-index, copilot.cli staff tickets or evals.run_phase2. uv run uvicorn copilot.api:create_app --factory --reload | P only setup, tests and retrieval commands present | Smoke-test each approved command. pip alternative drops uv run and uses python -m pytest |
 | — | P9 §18 | All spec/plan/tasks committed before code, rule → spec → task → test, offline results in PR, preserve guards, student reviews every line, no secrets, real data, DB or qdrant_data | C b8898b6 precedes F4 code, f764421 combines F5 planning and code | Disclose sequencing exception, separate future planning commits after approval. Check DB exclusion once path known, attach test evidence and obtain review |
 | X1, X2, X4, X5 | P8 §16 | All keep Phase 1 names, consult X1–X5 | B only X3 described | Obtain change list and rerun old signatures |
+
+## Development dependencies after 9c61600
+
+Read each row with the same IDs above for current implementation, sources and
+acceptance checks. READY applies to the stated slice only. A separate branch
+and authorization are needed before changing feature. DEPENDENT awaits a
+component, BLOCKED awaits written requirements. COMPLETE refers to local tests.
+
+| Feature and ID | Source | Readiness | Dependency or missing input | Acceptance boundary |
+|---|---|---|---|---|
+| 5 X3, R13–18 | P3–4 §8, P8 §16, C2 | COMPLETE | Existing Stage A, standard sqlite3 | Seven tests including actual memory databases, isolated records, rollback and file restart |
+| 5 X3 application integration | P3 §8 | BLOCKED | File location and customer entry contract | Customer workflow reopens same histories |
+| 5 T3, T7 | P4 §8 | BLOCKED | Status matrix, open states, ownership and issue identity | Reject invalid edits without changes, one open issue |
+| 5 T4, T6 | P1 §2, P4 §8 | BLOCKED | Reason, trigger and priority mapping | Script triage and verify exact ticket creation policy |
+| 5 T5, T9, T10 | No PDF definition | BLOCKED | Full wording | Derive cases only when supplied |
+| 5 T8, G17 | P4–5 §§8,12, C4 G8 | BLOCKED | Approval exception, limits and resolution rules | Preserve staff review, test boundary and routing |
+| 5 T11 | P9 §17 | BLOCKED | Technical §3, persistent entry and output | Verify staff tickets and other supplied commands |
+| 6 A1, A3, A7 | P4 §§9–10 | BLOCKED | Login data, token/session contract and ownership map | Generic failures, no identity spoofing or order enumeration |
+| 6 A4 | P3 §7 | BLOCKED | Eight tool signatures | Assert exact registry |
+| 6 A5, K7 | P1 §2, P3 §7 | DEPENDENT | Customer agent and search tool binding | Cite search or offer a ticket without guessing |
+| 6 A8 app factory | P4 §9, P9 §17 | READY | Separate backend branch and FastAPI/TestClient setup. No ticket data needed | copilot.api:create_app constructs FastAPI, TestClient can reach /docs without provider credentials |
+| 6 A8 tokenless chat | P4 §9 | DEPENDENT | Chat endpoint, confirm request contract | TestClient receives 401 without a token |
+| 6 A8 my tickets | P4 §9 | DEPENDENT | A3, persistent owner-scoped tickets | Return session customer's records only |
+| 6 A8 full JSON contract | P4 §9 | BLOCKED | Authoritative payloads and status details | Verify login, chat, health and ticket responses |
+| 7 W1–W8 | P4–5 §11 | DEPENDENT | Backend JSON, handover and sessions. Individual W mapping missing | Phone-sized login through logout, sources and tickets |
+| 7 CORS | P5 §11, P8 §16 | DEPENDENT | Backend app factory | Allow configured origin only |
+| 8 G13 | P5 §12 | DEPENDENT | A4/A5 | Injected page cannot grant a refund |
+| 8 G14 | P5 §12 | DEPENDENT | A3/A7 | Foreign and unknown orders indistinguishable |
+| 8 G15 | P5 §12 | DEPENDENT | Authenticated chat, confirm window semantics | 20 allowed, excess 429, isolation by customer |
+| 8 G16 | P4 §10 | DEPENDENT | Login and customer IDs | Fifth failed attempt locks ID for ten minutes |
+| 8 G18 | P5 §§11–12 | DEPENDENT | Web build | Backend-only keys, inspect delivered assets |
+| 8 E1 | P3 §6, P5 §13 | BLOCKED | Corpus, labels, matching rule, K4 disposition | Correct pages /20 without assistant |
+| 8 E2, E3 | P5 §13 | BLOCKED | Cases and grading rules plus handover and attack controls | Actual handovers /10 and attacks resisted /10 separately |
 
 ## Inherited contracts and regression evidence
 

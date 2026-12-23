@@ -1,4 +1,4 @@
-"""Stage A uses temporary files and only Phase 1 record fields."""
+"""SQLite unit tests in memory and file-backed persistence checks."""
 
 import sqlite3
 import subprocess
@@ -15,6 +15,32 @@ from copilot.store import Store
 
 def reopen(path: Path) -> Store:
     return Store._open_sqlite(path, today="2026-12-21")
+
+
+def test_X3_R13_R18_memory_isolation() -> None:
+    with closing(sqlite3.connect(":memory:")) as first, closing(sqlite3.connect(":memory:")) as second:
+        store = Store._open_sqlite(first, today="2026-12-21")
+        other = Store._open_sqlite(second, today="2026-12-21")
+        assert store.create_ticket("Review", "other", "low")["ticket_id"] == "T-0001"
+        assert store.issue_refund("QB-1001", "F-102", "damaged")["amount"] == 520
+        assert not store.issue_refund("qb1001", "f-102", "missing")["ok"]
+        assert first.execute("SELECT count(*) FROM refunds").fetchone()[0] == 1
+        assert first.execute("SELECT summary FROM tickets").fetchone()[0] == "Review"
+        assert store.list_refunds()[0]["refund_id"] == "RF-0001"
+        assert other.list_tickets() == other.list_refunds() == []
+
+
+def test_X3_R17_memory_ticket_rollback() -> None:
+    with closing(sqlite3.connect(":memory:")) as db:
+        store = Store._open_sqlite(db, today="2026-12-21")
+        db.execute("""CREATE TRIGGER fail_ticket AFTER INSERT ON tickets
+                      BEGIN SELECT RAISE(FAIL, 'private detail'); END""")
+        with pytest.raises(RuntimeError, match="^Store database unavailable[.]$"):
+            store.create_ticket("Help", "other", "normal")
+        assert not db.in_transaction
+        assert store.list_tickets() == []
+        db.execute("DROP TRIGGER fail_ticket")
+        assert store.create_ticket("Retry", "other", "normal")["ticket_id"] == "T-0001"
 
 
 def test_SQLite_R15_R18_restart(tmp_path: Path) -> None:

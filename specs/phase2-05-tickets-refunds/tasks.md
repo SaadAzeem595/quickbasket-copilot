@@ -16,7 +16,9 @@ Stage A passed locally. Independent review and contract-dependent work remain op
 
 ## Remaining work by [plan task](plan.md)
 
-All implementation awaits approval and the respective contract gates.
+- [x] X3 Guide §16 isolated SQLite unit cases in memory, including rollback. Seven persistence tests and 228 total passed. File-backed restart retained.
+
+The following tasks await approval and the respective contract gates.
 
 - [ ] B1 X3/R15–18 confirm persistent application entry and ownership.
 - [ ] B2 T3 verify initial state and retrieval contract.

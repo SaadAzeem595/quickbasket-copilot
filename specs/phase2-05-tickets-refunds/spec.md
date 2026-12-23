@@ -11,6 +11,16 @@ only a generic message. Default Store instances remain isolated in memory.
 
 ## Observable behavior
 
+### X3 test isolation (Guide p8 §16, p3 §8, Client p2 R13–18)
+
+For SQLite unit cases that do not require a file, use an in-memory database.
+Writes remain visible on the same connection, independent databases start
+empty and failed writes leave no record or consumed number. Retain temporary
+files for real process restarts, concurrent connections and corrupt-file checks.
+This test setup does not change the application database or staff defaults.
+
+### Acceptance criteria
+
 | Source | Acceptance criterion |
 | --- | --- |
 | Phase 2 Guide section 8 | Tickets and recorded refunds survive a process restart using the same SQLite database. Separate databases remain isolated. |

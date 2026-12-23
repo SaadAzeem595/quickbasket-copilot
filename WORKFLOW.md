@@ -389,3 +389,29 @@ uv run --locked --offline --no-sync pytest -q tests -p no:cacheprovider --basete
 187 inherited, 34 retrieval and 5 persistence. No live checks repeated.
 Official acceptance remains open. No new implementation or Git operation
 authorized beyond inspection and documentation edits.
+
+### Dependency search and X3 SQLite test isolation
+
+Reconciliation checkpoint 9c61600. Both project repositories share origin.
+Read-only ls-remote showed only main at 1793037. Its application gitlink
+a0706be is already in local history. Project files, review worktrees,
+archive names, all local refs and their histories supplied no additional
+authoritative Phase 2 contracts, help corpus or evaluation cases. Earlier
+T10 hits describe Phase 1 task numbers. Guide §14 links are vendor resources.
+
+Priority 0 remains T3 and customer field contracts, G8/T8/G17 clarification,
+official corpus, evaluation inputs and K4 disposition. Priority 1 remains
+T4/T6/T7, undefined T5/T9/T10, T11 and API contracts. See specs/phase2.md.
+
+On the existing Feature 5 branch updated planning before tests. Per owner
+scope left this iteration uncommitted. P8 §16 test isolation uses a dedicated
+test-owned SQLite connection. No public store changes. Ran from project root
+with uv run --locked --offline --no-sync pytest -q TARGET -p no:cacheprovider
+--basetemp=".pytest_tmp/x3-$([guid]::NewGuid())" --tb=line -ra.
+
+- tests/test_persistence.py -k X3 failed twice before implementation because
+  the file-only helper called resolve on sqlite3.Connection. Five deselected.
+- tests/test_persistence.py passed 7 in 3.24 seconds.
+- tests passed 228 in 17.53 seconds with no skips or failures.
+
+No live requests to model or vector providers and no official evaluation.

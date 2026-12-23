@@ -13,6 +13,14 @@ syntax, arguments, output and error handling. No new interfaces approved.
 
 ## Smallest test-first sequence
 
+**Independent X3 test support, before B1.** In tests/test_persistence.py
+exercise separate SQLite :memory: connections and a forced failed write.
+Verify real table rows, isolation, duplicate refusal, rollback and ID reuse
+after failure. Reuse Store._open_sqlite in copilot/store.py with a test-owned
+connection for the duration of each case. Reuse initialization and transaction
+code. Keep short-lived connections for paths. No public interface change.
+Run focused persistence tests then all offline tests.
+
 All paths below are relative to copilot/ for code and tests/ for tests.
 These are task labels, not new assignment IDs. Confirm each missing input
 before its test. First commit reviewed planning separately when authorized.
