@@ -45,3 +45,9 @@ The following tasks await approval and the respective contract gates.
 - [x] Verify transitions, priority, history, concurrency and rollback.
 - [x] Verify scoped creation, retrieval, ordering and legacy compatibility.
 - [ ] Obtain authoritative T3, T4, T6 and T7 contracts.
+
+## 5D
+
+- [x] Record RED for scoped refund tools and trusted approval.
+- [x] Verify lifecycle, confirmation, isolation, local execution and regressions.
+- [ ] Obtain official automatic limits and production staff authorization.

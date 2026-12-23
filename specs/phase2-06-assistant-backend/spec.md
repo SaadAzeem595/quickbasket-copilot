@@ -217,3 +217,25 @@ identity. A4 remains partial. Preserve 6F policy and 6G HTTP contracts.
   Render committed IDs only. Report failed writes clearly.
 - A8 Reuse authenticated chat. No public ticket endpoint, memory or external
   integration. The caller supplies a trusted SQLite Store. Fail closed without it.
+
+## 5D - Provisional A4/A7 acceptance
+
+Register check_refund(order_id, sku, reason) and issue_refund with the same
+item fields. Only an exact customer confirmation can submit a pending request.
+Show the verified amount and request status. No approval or execution tool.
+Check session and ownership before eligibility. Deny foreign and unknown
+orders identically. Exercise forged arguments, expired and replayed quotes,
+chat isolation and all previous tools. Keep policy retrieval read-only.
+
+### 5D chat usage
+
+Supply create_app with trusted accounts, ownership and a SQLite order_store.
+Without these, the refund tools fail closed. Use a database path for threaded
+chat. Send "Check refund QB-1001 F-102 damaged" against synthetic owned data.
+The last line contains "Confirm refund request" plus canonical order, SKU,
+reason, integer rupees and a random reference. Send that line verbatim.
+The service holds one five-minute quote per customer (1024 total per process).
+A new check replaces it. Restart discards it. An attempt with the same reference and edited
+terms consumes the quote without submission. The pending response gives the persisted RR ID
+and PENDING_APPROVAL. Neither the model nor help excerpts grant consent.
+A lost response needs internal review before attempting another request.

@@ -150,3 +150,43 @@ earlier implementation holds for this slice only.
   external notification. Human handover means a persisted support request.
 - X3 Preserve staff fields and numbering. Add tables without changing legacy
   records. Creation, ownership, initial history and duplicate checks are atomic.
+
+## 5D - Provisional T8/G17 acceptance
+
+Reuse delivered order, item, category/reason, inclusive fresh one-day or
+other seven-day window and whole line total in integer rupees excluding fees.
+No partial amounts or automatic approval. Require verified ownership and
+single-use confirmation of exact terms. Preserve staff HITL and RF numbering.
+One immutable SQLite request per active order/SKU, including across writers.
+Persist owner, terms, UTC times, decision actor and outcome. Only trusted
+internal staff may move PENDING_APPROVAL to REJECTED or APPROVED, then
+APPROVED to EXECUTING to COMPLETED or FAILED. Recheck ownership, eligibility
+and amount. Test stale data, rollback, conflicting decisions and recovery.
+No real payments. Official limits, staff ticket routing and production
+authority remain pending.
+
+### 5D implementation notes
+
+Use the same SQLite Store for order ownership, Phase 1 issuance and
+refund_requests. Requests hold a random RR identifier, owner, canonical
+order/SKU/reason, integer amount, UTC creation/decision/start/finish times,
+decision and execution actors, status and the verified RF receipt ID.
+Triggers protect immutable terms and valid state edges. A partial unique
+index reserves the entire order/SKU except after rejection or known failure.
+BEGIN IMMEDIATE serializes decisions and reservations. The existing Store
+writer checks delivery, age, reason, item, original line total and prior
+refunds inside the transaction. Damaged, wrong item and missing apply across
+categories. Expired applies to fresh/grocery, not working to electronics and
+changed mind to grocery/household. The configured Store business date applies.
+
+Only the exact injected Staff capability can decide or execute. A new object
+with the same label has no authority. Production staff authentication is
+pending. Use a separate trusted review service connected to the same database
+and current ownership snapshot. The customer app has no staff capability.
+Phase 1 retains its own HITL path. Use one shared database for duplicate safety.
+
+Before completion match the local receipt ID, order, SKU, reason and amount.
+A rejected check or rolled-back local write can be marked FAILED. A new
+request requires fresh confirmation and approval. Never retry EXECUTING.
+If interrupted, inspect request and refund rows under trusted review before
+any repair. No automatic recovery or external payment guarantee.

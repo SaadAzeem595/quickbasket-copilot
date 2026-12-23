@@ -647,3 +647,30 @@ Live Gemini via TestClient with two temporary synthetic accounts verified
 owner detail, listing and cross-owner denial. Direct commands persisted one
 SQLite ticket across two identical requests. Unsupported policy fallback
 created none. No notification claims, Pinecone writes or retained test DB.
+
+## 5D - Refund request verification
+
+5C checkpoint bf47472ed9e64e7d16fe162ad82fcedf28e64158. User authorized
+provisional human review only. See the two 5D specs and specs/phase2.md.
+RED missing copilot.refunds, then two chat integration failures. A forced
+receipt mismatch exposed a false completion and an edited quote retained
+its original validity. Added persisted receipt verification with rollback
+and reference consumption even on attempted term changes. The first chat
+RED run reached the existing model path without a test patch. Final chat
+tests isolate that path and use fake models or direct commands.
+
+GREEN from quickbasket-copilot in PowerShell
+
+    uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/tickets-$([guid]::NewGuid())" --tb=line tests/test_tickets.py tests/test_customer_agent.py tests/test_chat.py tests/test_ownership.py tests/test_customer_rag.py tests/test_persistence.py tests/test_store.py tests/test_refunds.py
+    uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/tickets-$([guid]::NewGuid())" --tb=line tests
+
+170 focused passed in 11.94s. All 334 passed in 84.95s, including the 315
+baseline cases, 18 refund cases and an extra RAG injection case.
+
+Live TestClient with temporary synthetic accounts and SQLite. Configured
+Gemini verified owner preview Rs 520 and cross-owner denial. First script
+later stopped at an assertion. Diagnostic retry used direct preview and
+confirmation, verified one pending RR row, replay denial and HTTP 200 for
+Gemini override attempt with zero refunds. Separate fixture approval and
+local execution recorded a single Rs 520 receipt. Temporary DB removed.
+Final edited-reference hardening verified offline. No real payments.

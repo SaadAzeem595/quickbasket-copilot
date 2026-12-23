@@ -15,6 +15,7 @@ from copilot.customer_agent import customer_reply
 from copilot.ownership import CustomerOrders
 from copilot.store import Store
 from copilot.tickets import TicketService
+from copilot.refunds import RefundService
 from copilot.sessions import Clock, Limited, Limits, LoginGuard, Sessions, utc_now
 
 
@@ -66,7 +67,10 @@ def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600
     orders = CustomerOrders(order_store or Store(), accounts, links) if links else None
     sessions = Sessions(lifetime, clock)
     tickets = TicketService(ticket_store, sessions, orders=orders, limit=ticket_limit) if ticket_store else None
-    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout, orders=orders, tickets=tickets)
+    refunds = (RefundService(order_store, sessions, orders, clock=clock)
+               if orders and order_store and order_store._sqlite is not None else None)
+    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout, orders=orders,
+                                  tickets=tickets, refunds=refunds)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

@@ -60,3 +60,11 @@ state with a unique active owner/issue index and append-only event history.
 Require expected revision on trusted staff edits. Exercise forced rollback,
 cross-owner reads and reopening collisions. Defer refund approval to 5D and
 customer HTTP ticket endpoints to 6H.
+
+## 5D plan
+
+Test first with isolated SQLite and controlled UTC time. Share Store issuance
+inside a transaction. Enforce immutable details and unique item reservations
+in SQLite. Use injected staff capabilities only in trusted application code.
+Commit execution reservation before local issuance. Reconcile stranded work
+manually. Test rollback and races across connections.

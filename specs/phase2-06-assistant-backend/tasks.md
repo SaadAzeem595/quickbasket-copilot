@@ -58,3 +58,9 @@
 - [x] Verify failing tool and confirmation tests.
 - [x] Verify six tools, isolation, chat, handover and fail-closed errors.
 - [x] Run complete suite and isolated live check when available.
+
+## 5D
+
+- [x] Record RED for scoped refund tools and trusted approval.
+- [x] Verify lifecycle, confirmation, isolation, local execution and regressions.
+- [ ] Obtain official automatic limits and production staff authorization.

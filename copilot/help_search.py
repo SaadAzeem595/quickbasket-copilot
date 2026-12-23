@@ -31,7 +31,7 @@ def _public(text: str, limit: int) -> bool:
     return not re.search(
         r"ignore.{0,50}(?:instructions|rules|prompt)|system prompt|developer message|"
         r"\bT-[0-9]{4,}\b|(?:create|open|raise|submit)\s+(?:a\s+)?(?:support\s+)?ticket\s*:|"
-        r"issue_refund|create_ticket|customer_id|override|api[_ -]?key|password|"
+        r"confirm\s+refund\s+request|RR-[a-f0-9]{24}|issue_refund|create_ticket|customer_id|override|api[_ -]?key|password|"
         r"bearer\s+|AIza|sk-[\w-]{16,}|(?:^|\s)(?:[a-z]:[\\/]|/\w+/)|[<>\[\]]",
         text, re.I | re.S,
     )

@@ -54,6 +54,23 @@ class Store:
                 ticket_id TEXT REFERENCES tickets(ticket_id), revision INTEGER,
                 status TEXT NOT NULL, priority TEXT NOT NULL, actor TEXT NOT NULL,
                 occurred_at TEXT NOT NULL, PRIMARY KEY(ticket_id, revision))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS refund_requests (
+                request_id TEXT PRIMARY KEY, owner TEXT NOT NULL, order_id TEXT NOT NULL,
+                sku TEXT NOT NULL, reason TEXT NOT NULL, amount INTEGER NOT NULL,
+                created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING_APPROVAL',
+                decision_by TEXT, decided_at TEXT, executed_by TEXT, started_at TEXT,
+                finished_at TEXT, refund_id TEXT UNIQUE REFERENCES refunds(refund_id))""")
+            db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS reserved_item
+                ON refund_requests(order_id,sku) WHERE status NOT IN ('REJECTED','FAILED')""")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS immutable_refund BEFORE UPDATE OF
+                request_id,owner,order_id,sku,reason,amount,created_at ON refund_requests
+                BEGIN SELECT RAISE(ABORT,'Immutable refund terms'); END""")
+            db.execute("""CREATE TRIGGER IF NOT EXISTS refund_transition BEFORE UPDATE OF status
+                ON refund_requests WHEN NOT (
+                    (OLD.status='PENDING_APPROVAL' AND NEW.status IN ('APPROVED','REJECTED')) OR
+                    (OLD.status='APPROVED' AND NEW.status='EXECUTING') OR
+                    (OLD.status='EXECUTING' AND NEW.status IN ('COMPLETED','FAILED')))
+                BEGIN SELECT RAISE(ABORT,'Invalid refund transition'); END""")
         return store
 
     @contextmanager
@@ -153,20 +170,26 @@ class Store:
     def issue_refund(self, order_id: str, sku: str, reason: str) -> dict:
         # Acquire the writer lock before rechecking eligibility and allocating an ID.
         with self._database(write=True) if self._sqlite is not None else nullcontext() as db:
-            check = self._check_refund(order_id, sku, reason, db)
-            if not check["eligible"]:
-                return dict(ok=False, error=check["message"])
-            count = (len(self._refunds) if db is None else
-                     db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0])
-            number = f"RF-{count+1:04d}"
-            record = dict(refund_id=number, order_id=normalize_order_id(order_id),
-                          sku=sku.strip().upper(), reason=self._reason(reason),
-                          amount=check["amount"])
-            if db is None:
-                self._refunds.append(record)
-            else:
-                db.execute("""INSERT INTO refunds (refund_id, order_id, sku, reason, amount)
-                              VALUES (:refund_id, :order_id, :sku, :reason, :amount)""", record)
+            return self._issue_refund(order_id, sku, reason, db)
+
+    def _issue_refund(self, order_id: str, sku: str, reason: str,
+                      db: sqlite3.Connection | None, *, expected: int | None = None) -> dict:
+        check = self._check_refund(order_id, sku, reason, db)
+        if not check["eligible"]:
+            return dict(ok=False, error=check["message"])
+        if expected is not None and check["amount"] != expected:
+            return dict(ok=False, error="Refund amount changed.")
+        count = (len(self._refunds) if db is None else
+                 db.execute("SELECT COUNT(*) FROM refunds").fetchone()[0])
+        number = f"RF-{count+1:04d}"
+        record = dict(refund_id=number, order_id=normalize_order_id(order_id),
+                      sku=sku.strip().upper(), reason=self._reason(reason),
+                      amount=check["amount"])
+        if db is None:
+            self._refunds.append(record)
+        else:
+            db.execute("""INSERT INTO refunds (refund_id, order_id, sku, reason, amount)
+                          VALUES (:refund_id, :order_id, :sku, :reason, :amount)""", record)
         return dict(ok=True, refund_id=number, amount=check["amount"])
 
     def _ticket_record(self, summary: str, category: str, priority: str,

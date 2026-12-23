@@ -194,3 +194,12 @@ in tests/test_tickets.py and WORKFLOW.md. Official contracts, production
 provisioning and corpus evaluation remain pending. Feature 5D requires refund
 authorization and approval rules. Feature 6H can reuse scoped reads once its
 public request, response and pagination contracts are approved.
+
+## 5D - Customer refund requests
+
+A4 has eight provisional tools. A7 enforces verified ownership for eligibility,
+submission and execution. T8/G17 use manual approval for every customer request,
+with no assumed monetary threshold or automatic execution. No production staff
+authorization, payment integration, official automatic refund policy or ticket
+routing is claimed. See the 5D sections of Features 5 and 6 and test_refunds.py.
+Feature 6H ticket HTTP contracts remain separate and pending.

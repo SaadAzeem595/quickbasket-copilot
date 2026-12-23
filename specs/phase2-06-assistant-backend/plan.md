@@ -137,3 +137,10 @@ Use isolated chat tests before binding session-scoped tools. Match explicit
 single-turn requests in Python, dispatch confirmed writes without model
 rewriting and keep tool replies terminal. Verify fake attempts at escalation,
 then all regressions and optional synthetic Gemini interaction.
+
+## 5D plan
+
+Bind session tools in the existing agent. Mirror explicit ticket dispatch for
+writes. Issue one short-lived quote per customer with a fresh random reference.
+Compare the entire confirmation in application code. Verify offline before
+isolated Gemini checks. No public refund endpoints.
