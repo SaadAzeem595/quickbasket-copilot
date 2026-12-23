@@ -159,7 +159,7 @@ def test_A8_schema_and_empty_source() -> None:
     with TestClient(create_app()) as client:
         assert client.post("/api/login", json=credentials()).status_code == 401
         schema = client.get("/openapi.json").json()
-        assert set(schema["paths"]) == {"/api/health", "/api/login", "/api/logout"}
+        assert set(schema["paths"]) == {"/api/health", "/api/login", "/api/logout", "/api/chat"}
         assert schema["paths"]["/api/logout"]["post"]["security"] == [{"HTTPBearer": []}]
         assert schema["components"]["securitySchemes"]["HTTPBearer"]["scheme"] == "bearer"
 

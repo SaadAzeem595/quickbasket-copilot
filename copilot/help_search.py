@@ -66,7 +66,7 @@ class HelpSearch:
             return Evidence("unavailable")
 
 
-def configured_search(query: str) -> Evidence:
+def configured_search(query: str, *, timeout: float = 30) -> Evidence:
     """Opt in only after approving the deployment's MIN_SCORE."""
     try:
         threshold = config.get_min_score()
@@ -74,8 +74,8 @@ def configured_search(query: str) -> Evidence:
     except ValueError:
         return Evidence("unconfigured")
     try:
-        with closing(config.get_pinecone()) as index:
-            return HelpSearch(index, config.get_embeddings(), namespace, threshold).search(query)
+        with closing(config.get_pinecone(timeout=timeout)) as index:
+            return HelpSearch(index, config.get_embeddings(timeout=timeout), namespace, threshold).search(query)
     except Exception:
         return Evidence("unavailable")
 

@@ -93,7 +93,7 @@ def test_A3_revoked(session: tuple[Sessions, str]) -> None:
 
 def test_A8_lazy() -> None:
     with patch.object(config, "get_model") as model, patch.object(config, "get_pinecone") as index:
-        assert "/api/chat" not in create_app().openapi()["paths"]
+        assert "/api/chat" in create_app().openapi()["paths"]
         model.assert_not_called()
         index.assert_not_called()
 

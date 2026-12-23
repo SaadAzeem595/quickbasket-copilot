@@ -1,6 +1,7 @@
 """Single-turn customer support with session-bound product and help searches."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 import re
 from typing import Any
 
@@ -12,8 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from copilot import config
 from copilot.safety import mask_pii, pii_patterns
-from copilot.help_search import Evidence, render
+from copilot.help_search import Citation, Evidence, render
 from copilot.sessions import Sessions
+from copilot.store import Store
 
 PROMPT = """You are QuickBasket's customer support assistant. Be polite, clear and
 match the customer's language. Use find_products for product facts. Never invent
@@ -45,9 +47,23 @@ class Product(BaseModel):
     in_stock: bool
 
 
+@dataclass(frozen=True)
+class CustomerReply:
+    answer: str
+    citations: tuple[Citation, ...] = ()
+
+
 def customer_turn(sessions: Sessions, token: str, message: str,
                   lookup: Callable[[str], list[dict]], *, model: Any = None,
                   help_search: Callable[[str], Evidence] | None = None) -> str:
+    """Maintain the text interface for existing callers."""
+    return customer_reply(sessions, token, message, lookup, model=model, help_search=help_search).answer
+
+
+def customer_reply(sessions: Sessions, token: str, message: str,
+                  lookup: Callable[[str], list[dict]] | None = None, *, model: Any = None,
+                  timeout: float | None = None,
+                  help_search: Callable[[str], Evidence] | None = None) -> CustomerReply:
     """Trusted callers supply the application session store and Store.find_products."""
     customer = sessions.resolve(token)
     if customer is None:
@@ -86,14 +102,15 @@ def customer_turn(sessions: Sessions, token: str, message: str,
         response_format="content_and_artifact", handle_validation_error=invalid_help
     )
 
-    def answer_help() -> str:
+    def answer_help() -> CustomerReply:
         if evidence is None and 0 < len(question) <= 1000:
             help_tool.invoke({"query": question})
         if sessions.resolve(token) != customer:
             raise PermissionError("Invalid session")
-        return render(evidence or Evidence("unavailable"), question)
+        result = evidence or Evidence("unavailable")
+        return CustomerReply(render(result, question), result.citations if result.status == "ok" else ())
 
-    if not 0 < len(question) <= 1000:
+    if not question:
         return answer_help()
     if re.search(r"policy|policies|delivery|pickup|refund|return|payment|shipping|exchange|"
                  r"cancell?ation|wapsi|\u0648\u0627\u067e\u0633\u06cc|\u067e\u0627\u0644\u06cc\u0633\u06cc", question, re.I):
@@ -104,7 +121,8 @@ def customer_turn(sessions: Sessions, token: str, message: str,
         if sessions.resolve(token) != customer:
             return "Product lookup unavailable."
         try:
-            rows = products.validate_python(lookup(query), strict=True)
+            search_products = lookup or Store().find_products
+            rows = products.validate_python(search_products(query), strict=True)
             found.extend(rows)
             return products.dump_json(rows).decode()
         except Exception:
@@ -115,7 +133,7 @@ def customer_turn(sessions: Sessions, token: str, message: str,
     )
     if model is None:
         try:
-            model = config.get_model()
+            model = config.get_model(timeout=timeout) if timeout is not None else config.get_model()
         except Exception:
             return answer_help()
     middleware = [ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")]
@@ -133,11 +151,12 @@ def customer_turn(sessions: Sessions, token: str, message: str,
     if any(getattr(m, "status", None) == "error" for m in state["messages"]):
         if sessions.resolve(token) != customer:
             raise PermissionError("Invalid session")
-        return render(Evidence("insufficient"), question)
+        return CustomerReply(render(Evidence("insufficient"), question))
     if evidence is not None or not found:
         return answer_help()
     if sessions.resolve(token) != customer:
         raise PermissionError("Invalid session")
     # Free-form model prose could append unsupported policy claims to product facts.
-    return "\n".join(f"{p.name} ({p.sku}) - Rs {p.price} - "
+    answer = "\n".join(f"{p.name} ({p.sku}) - Rs {p.price} - "
                      f"{'in stock' if p.in_stock else 'out of stock'}" for p in found[:5])
+    return CustomerReply(answer)

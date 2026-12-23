@@ -41,3 +41,10 @@
 - [x] Bind the second tool and verify grounding and existing functionality.
 - [x] Verify isolated live retrieval and cleanup if providers are available.
 - [ ] Obtain official corpus, threshold calibration and independent review.
+
+## 6G
+
+- [x] Record failing authenticated chat tests.
+- [x] Verify single-turn dispatch, citations, isolation, errors and limits.
+- [x] Verify full regression, loopback HTTP, Swagger and cleanup.
+- [ ] Independent review and official chat contract confirmation.

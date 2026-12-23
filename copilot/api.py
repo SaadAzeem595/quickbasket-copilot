@@ -1,14 +1,32 @@
-from collections.abc import Iterable
+from collections.abc import AsyncIterator, Iterable
+from contextlib import asynccontextmanager
+from functools import partial
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
+
+from copilot.chat import ChatAgent, ChatGuard, ChatLimits
+from copilot.customer_agent import customer_reply
 
 from copilot.auth import Authenticator, Credentials, CustomerAccount
 from copilot.sessions import Clock, Limited, Limits, LoginGuard, Sessions, utc_now
+
+
+class PublicCitation(BaseModel):
+    model_config = ConfigDict(from_attributes=True, strict=True)
+    title: str
+    heading: str
+    excerpt: str
+
+
+class ChatResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True, strict=True)
+    answer: str = Field(pattern=r"\S")
+    citations: tuple[PublicCitation, ...] = Field(max_length=3)
 
 
 class TokenResponse(BaseModel):
@@ -37,10 +55,21 @@ def current_customer(request: Request, token: str = Depends(bearer_token)) -> st
 
 
 def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600,
-               limits: Limits = Limits(), clock: Clock = utc_now) -> FastAPI:
-    app = FastAPI()
+               limits: Limits = Limits(), clock: Clock = utc_now,
+               chat_limits: ChatLimits = ChatLimits(), chat_agent: ChatAgent | None = None) -> FastAPI:
+    agent = chat_agent or partial(customer_reply, timeout=chat_limits.timeout)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            app.state.chat_guard.close()
+
+    app = FastAPI(lifespan=lifespan)
     sessions = Sessions(lifetime, clock)
     app.state.sessions = sessions
+    app.state.chat_guard = ChatGuard(chat_limits, clock)
     guard = LoginGuard(Authenticator(accounts), limits, clock)
 
     @app.exception_handler(RequestValidationError)
@@ -71,5 +100,29 @@ def create_app(*, accounts: Iterable[CustomerAccount] = (), lifetime: int = 3600
         if not sessions.revoke(token):
             raise unauthorized()
         return Response(status_code=204)
+
+    class ChatRequest(BaseModel):
+        model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
+        message: str = Field(pattern=r"\S", max_length=chat_limits.message_length)
+
+    @app.post("/api/chat", responses={
+        401: {"description": "Invalid session"}, 429: {"description": "Chat limit exceeded"},
+        503: {"description": "Chat unavailable"}, 500: {"description": "Chat failed"},
+    })
+    async def chat(body: ChatRequest, customer: str = Depends(current_customer),
+                   token: str = Depends(bearer_token)) -> ChatResponse:
+        try:
+            result = await app.state.chat_guard.run(customer, partial(agent, sessions, token, body.message))
+            if sessions.resolve(token) != customer:
+                raise PermissionError
+            return ChatResponse.model_validate(result)
+        except Limited:
+            raise
+        except PermissionError:
+            raise unauthorized() from None
+        except (TimeoutError, ConnectionError):
+            raise HTTPException(503, "Chat unavailable") from None
+        except Exception:
+            raise HTTPException(500, "Chat failed") from None
 
     return app

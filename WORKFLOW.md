@@ -560,3 +560,32 @@ with Fictional comet guide / Moon boxes (0.8912), declined an unrelated
 question and rejected a confirmed retrieved malicious instruction. No chat
 model authored the excerpts. Deleted only the temporary namespace and verified
 absence in index statistics. Production quickbasket namespace untouched.
+
+### Feature 6G - Authenticated chat
+
+Owner approved 6F checkpoint 2f68774. Application tree clean after commit.
+No 6G commit authorized. Updated two earlier assertions about route presence.
+The 6F text wrapper remains available. The API projects verified citations
+without score. See Feature 6 plan for isolated manual instructions.
+
+PowerShell from the application root
+
+```powershell
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/chat-$([guid]::NewGuid())" --tb=line tests/test_chat.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/chat-$([guid]::NewGuid())" --tb=line tests/test_chat.py tests/test_customer_agent.py tests/test_customer_rag.py tests/test_sessions.py tests/test_api.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/chat-$([guid]::NewGuid())" --tb=line tests
+```
+
+RED missing copilot.chat at collection in 1.67s. Initial focused suite passed
+59 in 9.61s. After adding cleanup, revocation and schema checks, focused passed
+62 in 9.02s. Full suite passed 297 in 26.17s including 284 previous cases.
+
+Two temporary loopback Uvicorn apps via uv run --locked --offline --no-sync
+python -u - with generated synthetic credentials. First used FakeChatModel,
+FakeEmbedding and FakeIndex. Second used Gemini chat (Groq disabled), Gemini
+768-dimensional embeddings and quickbasket-help in a unique namespace
+qb-6g-c6483bd6701c4a3793b42a7fdbc9443e. Synthetic cutoff 0.74 only.
+Both verified health, Swagger, OpenAPI Bearer scheme, login, three HTTP 200
+chat responses (F-101 bananas at 220, cited fictional moon pickup, unrelated
+policy referral), logout 204 and revoked chat 401. Servers stopped. Deleted
+only the new namespace and confirmed absence. No production knowledge changes.

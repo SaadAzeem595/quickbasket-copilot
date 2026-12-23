@@ -67,3 +67,60 @@ Verify low scores, unpublished hits, duplicates, unsafe content, errors and
 credential-free startup. Run the full suite before isolated synthetic live
 checks. Production needs official pages, calibration and E1/E2 data.
 6G must preserve session binding and serialize only public citation fields.
+
+## 6G - API boundary
+
+Write failing TestClient checks using an injected clock and deterministic
+agents. Extend the single-turn implementation to return original 6F citations
+without parsing answer text. Preserve the existing string entry point.
+Use the current_customer and bearer_token dependencies, a per-app chat guard
+and off-loop execution. Tie release to actual worker completion. Validate
+responses before serialization. Verify timeout with events, then regression
+and loopback HTTP with isolated accounts. Keep production knowledge disabled.
+
+### Manual authenticated loopback check with fake providers
+
+From the project root in PowerShell, run this temporary, single-process test.
+Use a disposable test password when prompted. Do not use a real credential.
+
+```powershell
+Set-Location 'D:\SMIT-QuickBasket\SMIT-QuickBasket\quickbasket-copilot'
+$demo = @"
+from getpass import getpass
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from argon2 import PasswordHasher
+import uvicorn
+from copilot import rag
+from copilot.api import create_app
+from copilot.auth import CustomerAccount
+from copilot.customer_agent import customer_reply
+from copilot.help_search import HelpSearch
+from tests.fakes import FakeChatModel
+from tests.test_rag import FakeEmbedding, FakeIndex
+
+account = CustomerAccount(customer_id='Synthetic', password_hash=PasswordHasher().hash(getpass('Temporary password: ')))
+index, emb = FakeIndex(), FakeEmbedding(768)
+with TemporaryDirectory() as folder:
+    (Path(folder) / 'demo.md').write_text('# Fictional guide\n## Pickup\nFictional pickup policy uses gate 17.')
+    rag.rebuild_index(index, emb, 'help', Path(folder), 40)
+search = HelpSearch(index, emb, 'help', 0.9)
+
+def demo(sessions, token, message):
+    model = FakeChatModel(responses=[{'tool_call': {'name': 'find_products', 'args': {'query': 'F-101'}}}, 'done'])
+    return customer_reply(sessions, token, message, model=model, help_search=search.search)
+
+uvicorn.run(create_app(accounts=[account], chat_agent=demo), host='127.0.0.1', port=18007, proxy_headers=False, access_log=False)
+"@
+uv run --locked --offline --no-sync python -c $demo
+```
+
+1. Open http://127.0.0.1:18007/docs and check GET /api/health.
+2. Execute POST /api/login with customer_id Synthetic and the temporary password.
+3. Use Authorize with just the returned access_token. Keep it private.
+4. POST /api/chat with {"message":"Find F-101"} for bananas and no citations.
+5. Send {"message":"Fictional pickup policy uses gate 17."} exactly. The
+   deterministic fake embedding matches that excerpt and returns one citation.
+6. Send {"message":"Moon refund policy?"} for a support referral.
+7. Execute POST /api/logout (204) and repeat chat with the revoked token (401).
+8. Clear Swagger authorization, close the tab and stop Uvicorn with Ctrl+C.

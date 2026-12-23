@@ -167,3 +167,10 @@ citations, refusal and isolation checks. The original 0.65 experiment and
 6F synthetic 0.74 cutoff are not production defaults. Official pages, E1/E2,
 production calibration, remaining tool contracts, ticket handover, full
 language coverage and the K4 Pinecone deviation remain open.
+
+## Feature 6G - A3/A8 provisional chat
+
+Authenticated POST /api/chat is verified with synthetic accounts and 6F
+evidence. See the Feature 6 spec and tests/test_chat.py. No official memory
+contract or production provisioning. The approved 10 starts per 60 seconds
+is separate from G15 (20 messages in 10 minutes). G15 remains open.

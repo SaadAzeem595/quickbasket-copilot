@@ -156,3 +156,41 @@ closed. The configured binding reads the existing namespace, score and provider
 settings lazily. Internal statuses are ok, insufficient, unavailable and
 unconfigured. 6G must preserve the session checks, expose only verified public
 fields and confirm a response schema before adding chat. No ticket action.
+
+## 6G - Owner-approved provisional single-turn chat
+
+Guide A3 and A8 establish session identity and chat. These HTTP shapes and
+limits are provisional. The 10 per minute control does not establish G15
+(20 messages in ten minutes). Conversation memory awaits an official contract.
+
+- A3 POST /api/chat requires a valid Bearer session. Reject invalid, expired
+  and revoked sessions with 401 before provider work. Ignore identity claims
+  in text. No cross-turn memory or access to the staff agent.
+- A8 Accept only message, a strict nonblank string up to 4000 characters by
+  default. Invalid input returns sanitized 422. Success returns 200 with
+  nonblank answer and citations. Project the 6F title, heading and excerpt
+  only. No scores, raw metadata, provider details or credentials.
+- A5 Preserve evidence checks, two authorized tools and safe 200 referrals.
+  No automatic production retrieval activation. No fabricated sources.
+- 6G limits per verified ID across sessions default to 10 starts per rolling
+  60 seconds and one in flight. Return 429 for excess requests. Use bounded
+  process-local tracking and remove stale records. Default HTTP deadline is
+  30 seconds. Return generic 503 on timeout or unhandled provider outage and
+  generic 500 on unexpected failure. Keep running work reserved until it ends.
+
+### Operational limits
+
+create_app(chat_limits=ChatLimits(...)) accepts message_length, requests,
+window (seconds), concurrent, timeout (seconds), capacity (4096 tracked IDs)
+and workers (16 total by default). Saturation returns 429. A worker future
+owns its slot until completion, even if the client leaves or the API times
+out. Provider timeouts apply per call. Retries can outlive the HTTP deadline.
+Sessions and counters are local to one app process. Use one worker process.
+
+customer_reply returns text plus the original Citation objects. Public JSON
+includes only title, heading and excerpt. The 4000-character HTTP limit does
+not raise the 6F 1000-character help query bound. Longer policy questions
+receive a safe referral. Default startup has no accounts and no approved
+knowledge binding. Trusted deployments can inject a partial of customer_reply
+with configured_search only after threshold approval. No conversation history,
+production provisioning, automatic policy translation or new tools.

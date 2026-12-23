@@ -29,7 +29,7 @@ def store_today() -> str:
     return os.getenv("STORE_TODAY", "2026-12-21").strip() or "2026-12-21"
 
 
-def get_embeddings() -> Embeddings:
+def get_embeddings(*, timeout: float | None = None) -> Embeddings:
     """Use the same embedding space for help pages and customer questions."""
     from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
@@ -38,11 +38,12 @@ def get_embeddings() -> Embeddings:
     if not key:
         raise _ConfigurationError("Set GOOGLE_API_KEY for help search.")
     return GoogleGenerativeAIEmbeddings(
-        model="gemini-embedding-001", output_dimensionality=768, google_api_key=key
+        model="gemini-embedding-001", output_dimensionality=768, google_api_key=key,
+        **({"client_args": {"timeout": timeout}} if timeout is not None else {}),
     )
 
 
-def get_pinecone() -> "Index | DocumentIndex":
+def get_pinecone(*, timeout: float | None = None) -> "Index | DocumentIndex":
     """Open only an explicitly configured, compatible existing index."""
     from pinecone import Pinecone
 
@@ -51,7 +52,7 @@ def get_pinecone() -> "Index | DocumentIndex":
     name = os.getenv("PINECONE_INDEX", "").strip() or os.getenv("PINECONE_INDEX_NAME", "").strip()
     if not key or not name:
         raise _ConfigurationError("Set PINECONE_API_KEY and PINECONE_INDEX.")
-    pc = Pinecone(api_key=key)
+    pc = Pinecone(api_key=key, **({"timeout": timeout} if timeout is not None else {}))
     info = pc.describe_index(name)
     if info.dimension != 768 or info.metric != "cosine" or not info.status.ready:
         raise _ConfigurationError("Expected a ready 768-dimensional cosine Pinecone index.")
@@ -109,7 +110,7 @@ def check_rag() -> None:
     print(f"Embedding dimensions: {size}. Pinecone connected.")
 
 
-def get_model() -> BaseChatModel | RunnableWithFallbacks:
+def get_model(*, timeout: float | None = None) -> BaseChatModel | RunnableWithFallbacks:
     """Create and return the configured chat model with rate limiting and retries.
 
     Does not set temperature so Gemini 3 models keep their default.
@@ -122,7 +123,7 @@ def get_model() -> BaseChatModel | RunnableWithFallbacks:
     if os.getenv("GROQ_API_KEY", "").strip():
         name = os.getenv("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
         primary = init_chat_model(
-            "groq:" + name.removeprefix("groq:"), timeout=10, max_retries=0,
+            "groq:" + name.removeprefix("groq:"), timeout=min(10, timeout or 10), max_retries=0,
             reasoning_effort="low" if "gpt-oss" in name else None,
         )
         if not api_key or not model_name:
@@ -155,6 +156,7 @@ def get_model() -> BaseChatModel | RunnableWithFallbacks:
         model_name,
         rate_limiter=rate_limiter,
         max_retries=3,
+        **({"timeout": timeout} if timeout is not None else {}),
     )
     return primary.with_fallbacks([gemini]) if primary is not None else gemini
 
