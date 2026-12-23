@@ -11,3 +11,12 @@
 - [x] Register the liveness route and pass focused tests.
 - [x] Verify the 230 previous tests and live health, Swagger and OpenAPI responses.
 - [ ] Independent student confirmation of 6B.
+
+## 6C - Authentication
+
+- [x] Check data and document A1 requirements, proposed interface and 6D handoff.
+- [x] Obtain approval for identity, credentials, verification library and errors.
+- [x] Write failing synthetic validation, confidentiality and verification tests.
+- [x] Implement internal verification and run focused and regression tests.
+- [ ] Confirm trusted record source and provisioning before real account use.
+- [ ] Obtain separate 6D approval before session work or public login.

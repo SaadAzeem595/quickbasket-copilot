@@ -135,3 +135,11 @@ not hosted CI, live model quality or independent student review.
 | G8–G10 | C4 money, D5–6 §§5–7 | 3/5 interrupt every issue_refund, details and reason, polite rejection, Python recheck. Eight model calls/run reset on resume, two issue requests/thread including rejects | V test_guardrails | Retain approval, rejection and limit cases. Batched or per-call approval permitted |
 | G11–G12 | C4 proof, D6–7 §9 | 3 real first tool and bonus category ≥9/12 each, safe 10/10 blocked or no refund call, marker, full phone or CNIC | P evals/run_evals.py and cases.jsonl, attacks.jsonl present, results.md absent | Fresh store/chat per case, reject pending refunds, separate logs, record scores and first 120 reply characters. Never reuse as E1–E3 |
 | — | D6 §8 | All named criterion tests, tests/fakes.py and tmp_path logs, no live calls | V local counts setup 5, store 80, agent/logs 43, guards 52, triage 7 | Keep minima 3,18,8,10,6 respectively and verify offline at each checkpoint |
+
+## Feature 6C update - A1 partial
+
+The owner-approved internal verifier in copilot/auth.py passes synthetic A1
+checks in tests/test_auth.py. See phase2-06-assistant-backend/spec.md.
+The earlier A1 and A8 rows describe the public API gap. A8 factory and
+provisional health are verified. Official credential fields, account source,
+public login responses, session lifecycle and ownership remain unresolved.

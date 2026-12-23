@@ -450,3 +450,38 @@ python -m uvicorn copilot.api:create_app --factory --host 127.0.0.1 --port 18006
 Live GET checks returned 200 for /api/health (exact JSON and content type),
 /openapi.json (GET operation present) and /docs (SwaggerUIBundle present).
 Stopped the verification server.
+
+### Feature 6C - Contract review
+
+Owner approved 6B. Committed a549b94 and verified a clean application tree.
+The 25 orders lack account IDs and credential fields. No customer dataset,
+authentication configuration or login tests were found in the inspected app.
+Documented the proposal in specs/phase2-06-assistant-backend. No authentication
+code, customer data, dependencies or public routes added. Await owner approval.
+
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/auth-$([guid]::NewGuid())" --tb=line tests
+
+232 passed in 57.28s including offline health and Swagger. No A1 tests yet.
+
+### Feature 6C - Internal verification only
+
+Owner approved the provisional internal contract. Added argon2-cffi 25.1.0
+in the project environment and declared existing Pydantic directly. Each
+authenticator snapshots injected frozen accounts and generates one dummy
+hash. Unknown IDs perform verification but cannot succeed. Reject unsupported
+profiles before verification. Hashes are excluded from account repr and dumps.
+No persistent records, HTTP changes, session issuance or provider calls.
+
+PowerShell commands from the application root, using a fresh directory per run
+
+```powershell
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/auth-$([guid]::NewGuid())" --tb=line tests/test_auth.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/auth-$([guid]::NewGuid())" --tb=line tests/test_api.py
+uv run --locked --offline --no-sync pytest -q -p no:cacheprovider --basetemp=".pytest_tmp/auth-$([guid]::NewGuid())" --tb=line tests
+```
+
+First authentication run failed at collection in 3.49s because copilot.auth
+was absent. Repeating after implementation passed 7 in 10.50s. API checks
+passed 4 in 1.21s. Full regression passed 239 in 61.01s including the original
+232. Dummy verification was checked by call inspection without timing claims.
+Official A1 login and A3 session checks remain open. No commit authorized.
