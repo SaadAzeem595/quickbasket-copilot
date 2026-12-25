@@ -740,3 +740,13 @@ superseding per-task commits. Independent acceptance remains open.
   common key formats found no matches. .env ignored. No dependency changes.
 - [Results and timings](evals/results/REPORT.md) separate the fresh offline
   runs from saved live samples. [Outstanding decisions](specs/phase2.md#milestone-1).
+
+## Milestone 3 - 2026-12-25
+
+User accepted Milestones 1 and 2. Preserved 8bfec8c on
+feature/phase2-quality-and-evaluation and branched release/quickbasket-phase2.
+Clean local clone passed 352 Python tests with unique --basetemp, four Chrome
+tests, typecheck, lint, build, offline retrieval and agent scoring and a
+focused integrated Chrome smoke. No live reruns. See [release evidence](docs/RELEASE.md)
+for scope, ancestry, independent checks and publication restrictions.
+Milestone 3 remains uncommitted pending approval.

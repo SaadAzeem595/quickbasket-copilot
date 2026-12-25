@@ -1,145 +1,99 @@
 # QuickBasket Support Copilot
 
-QuickBasket staff in Karachi can use this LangChain 1.x copilot to look up orders, check refund eligibility and open support tickets. All data is fictional and refunds are simulated.
+Karachi support staff need to answer order questions without disclosing another customer's details or paying twice for a damaged item. QuickBasket combines a staff CLI with a customer assistant, cited help and a ticket dashboard. Python checks ownership and refund rules. All supplied examples are fictional.
 
-## Customer web application
+**Local demonstration candidate** · [Release evidence and submission status](docs/RELEASE.md) · [Evaluation report](evals/results/REPORT.md) · [Specifications](specs/phase2.md)
 
-Use Python 3.12 or 3.13, uv, Node 24 and npm. Chrome is required for the
-browser tests. From quickbasket-copilot in PowerShell run
+## Run the demonstration
 
-```powershell
+Use Windows PowerShell from the repository root. Install Python 3.12 or 3.13, uv with lockfile support, and Node.js 24 with npm. Chrome is required for Playwright. Verified with Python 3.13.9, uv 0.13.17 and Node 24.17.0. If uv is missing, run `winget install --id astral-sh.uv -e` and reopen PowerShell.
+
+~~~powershell
 uv sync --locked
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
+$env:QB_LIVE_MODEL = '0'
 uv run --locked python -m copilot.demo
-```
+~~~
 
-Choose distinct temporary passwords at the two hidden prompts. Visit
-http://127.0.0.1:8000/ and sign in as demo-a (QB-1001) or demo-b (QB-1002).
-Use fictional data only. Ctrl+C ends the demo and removes its temporary
-SQLite file. Sessions and displayed chats are in memory. Reload to sign in
-again. No provider key is required.
+Use a clean shell without demo password overrides. Enter two different temporary passwords when prompted. No .env, API key, index or database setup is needed. The demo creates a disposable SQLite file and two Argon2id accounts. Ctrl+C ends the session and removes the database on normal shutdown. Build before starting FastAPI so it can serve the compiled app. For hot reload use `npm.cmd --prefix frontend run dev` in another terminal and visit http://127.0.0.1:5173. Vite proxies /api to port 8000.
 
-Try `Find bananas`, `Track QB-1001`, `What is the pickup policy?` or
-`Create ticket: Missing apples`. Check My Tickets. With demo-a, send
-`Check refund QB-1001 F-102 damaged` and paste the exact confirmation line
-from the answer within five minutes. This submits a pending request only.
-Demo product/order routing is scripted. Help uses isolated fictional evidence.
-For optional configured model routing set QB_LIVE_MODEL=1 in the launching
-process with backend credentials configured and GROQ_API_KEY unset for Gemini.
-This may incur provider charges. The demo never contacts Pinecone.
+### Instructor walkthrough
 
-### Architecture and development
+1. Open [the app](http://127.0.0.1:8000/) and sign in as `demo-a`. Compare the [login](docs/shots/login.png) and [assistant](docs/shots/assistant.png).
+2. Send `Find bananas`, `Track QB-1001` and `Track QB-1002`. The second order belongs to demo-b and is unavailable. Ask `What is the pickup policy?` and expand [the cited answer](docs/shots/sources.png). The demo scripts routing and uses a fictional guide.
+3. Send `Create ticket: Missing apples`. Open [My Tickets](docs/shots/tickets.png), create a complaint about damaged packaging for QB-1001 and open its [details](docs/shots/tablet.png).
+4. Send `Check refund QB-1001 F-102 damaged`. Paste the exact confirmation line within five minutes. Verify [pending approval](docs/shots/pending.png), then log out. No payment occurs.
+5. Inspect [Swagger](http://127.0.0.1:8000/docs) or the [captured operations](docs/shots/swagger.png). Swagger UI may need network access for its assets.
 
-FastAPI serves the Vite-built React/TypeScript app at / and /assets. Fetch
-uses same-origin /api paths. Hash navigation stores no session credentials.
-For hot reload run `npm.cmd --prefix frontend run dev` in another terminal
-with the demo running. Visit http://127.0.0.1:5173/ using Vite's local proxy.
-The demo badge is added by the built FastAPI page.
-Normal startup uses `uv run uvicorn copilot.api:create_app --factory --host 127.0.0.1 --port 8000`.
-See /docs for the seven API operations. Normal startup has no customer
-accounts or ownership data. Trusted callers must inject these and a shared
-file-backed SQLite Store. Help fails closed without a calibrated MIN_SCORE.
-See [remaining requirements](specs/phase2.md#milestone-1) before deployment.
+## Architecture
 
-### Verification
+~~~mermaid
+flowchart LR
+  UI[React 19 / TypeScript / Vite] --> API[FastAPI]
+  API --> Auth[Argon2id and opaque sessions]
+  Auth --> Agent[Customer agent and guardrails]
+  API -->|authenticated tickets| Scope[Ownership checks and services]
+  Agent --> Scope
+  Scope --> DB[(SQLite)]
+  Agent --> Help[Help search and citation filters]
+  Help --> PC[Pinecone]
+  Help -->|embeddings| Gemini
+  Agent -->|configured model| Gemini
+  Staff[Staff CLI and LangChain] -->|configured model| Gemini
+  Staff --> Review[Human review and Python store rules]
+  Eval[Offline evaluations] -->|scripted models and fixtures| Agent
+~~~
 
-```powershell
-uv run --locked pytest -q
+The diagram shows configured provider paths. The default demo injects local substitutes. The separate Phase 1 CLI supports threaded follow-ups, masked JSONL logs, triage and interruptible refund review. It does not operate the customer approval queue.
+
+| Seven FastAPI operations | Access |
+|---|---|
+| GET `/api/health`, POST `/api/login` | Public health and credential check |
+| POST `/api/logout`, POST `/api/chat` | Bearer session |
+| GET and POST `/api/tickets`, GET `/api/tickets/{ticket_id}` | Customer-scoped list, create and detail |
+
+The server stores token digests with a default one-hour lifetime. Logout revokes the session. Reload clears browser memory. Five failed logins lock the identity for ten minutes. Chat has burst limits and a 20-message window per customer per ten minutes. The server derives identity from the session and rechecks linked orders. Customer conversation history stays in the current page.
+
+| Eight provisional customer tools | Behaviour |
+|---|---|
+| `find_products`, `get_order` | Search the catalogue or return an owned order's status. |
+| `search_help` | Use the original question, filter evidence and render attributed excerpts. |
+| `create_ticket`, `list_tickets`, `get_ticket` | Validate explicit creation and scope reads to the customer. |
+| `check_refund`, `issue_refund` | Preview eligibility and submit an explicitly confirmed request for staff review. |
+
+Explicit ticket and refund commands can bypass model routing. Internal ticket transitions are OPEN → IN_PROGRESS → RESOLVED → CLOSED. Resolved tickets can return to IN_PROGRESS. Customer refunds start at PENDING_APPROVAL. A separate internal staff decision rejects or approves the request. Only approved requests can enter simulated execution. The service tracks failures and uncertain outcomes. No public staff or payment endpoint exists.
+
+## Configured services
+
+Keep secrets on the backend. For optional staff or provider work only, run
+`if (!(Test-Path .env)) { Copy-Item .env.example .env }` and edit the local copy. See [.env.example](.env.example) for settings and [deployment boundaries](docs/RELEASE.md#single-instance-operation).
+
+- Set GOOGLE_API_KEY, MODEL and REQUESTS_PER_MINUTE for Gemini. Leave GROQ_API_KEY empty for Gemini alone. Configuring Groq makes it primary with Gemini fallback and may send context to both. Keep STORE_TODAY fixed for fixtures. Live calls can cost money.
+- Run `uv run --locked python -m copilot.config` to check the model and `uv run --locked python -m copilot.cli chat` for staff chat. Ask about QB-1001, review the SKU, reason and amount and reject uncertain refunds. Use `uv run --locked python -m copilot.cli logs` for counts.
+- Configured help requires a dedicated 768-dimensional cosine index, PINECONE_API_KEY, PINECONE_INDEX and PINECONE_NAMESPACE. Check with `uv run --locked python -m copilot.config rag`. Set HELP_DIR to approved public Markdown only and CHUNK_OVERLAP to 1–799 characters. One writer runs `uv run --locked python -m copilot.cli rebuild-index` to embed and publish a version. Allow index consistency to settle. Leave MIN_SCORE blank until calibrated on authoritative data.
+- Gemini embeds the question for ranked search. Only retrieval status enters model messages. Python filters untrusted chunks and renders citations or declines unsupported answers. Optional QB_LIVE_MODEL=1 changes demo model routing only. Demo help never uses Pinecone.
+
+## Verification
+
+~~~powershell
+uv run --locked python -m pytest -q --basetemp="$env:TEMP/qb-$([guid]::NewGuid())"
 npm.cmd --prefix frontend run typecheck
 npm.cmd --prefix frontend run lint
-npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
-uv run --locked python -m tests.browser_demo
-```
+npm.cmd --prefix frontend test
+~~~
 
-The last command starts an isolated loopback server and runs Chrome against
-the compiled application. Screenshots are in frontend/evidence (gitignored).
-Use a free port 5173 for mocked tests. See WORKFLOW.md for results.
+Use a free port 5173. After building, run the optional integrated Chrome journey with `uv run --locked python -m tests.browser_demo`. Run these offline measurements in a disposable checkout because they overwrite snapshots.
 
-## Phase 1 features and verification
+~~~powershell
+uv run --locked python -m evals.runner
+uv run --locked python -m evals.agent
+uv run --locked python -m evals.performance
+~~~
 
-The canonical suite passed **187 tests** on 18 December 2026 with Python 3.12.13. There were zero failures, skips or errors. These are local offline results including provider failover. Hosted CI and live evaluation scores remain unverified.
+The clean local run passed 352 Python and four mocked Chrome tests. Synthetic offline and saved live samples respectively achieved 25/25 and 3/3 agent tasks, 14/14 and 2/2 valid citations, and 8/10 and 2/2 exact supported answers. These samples cannot establish official E1–E3 compliance. Phase 1 live G11/G12 results remain pending. See [evaluation commands](evals/README.md) and [open decisions](docs/RELEASE.md#open-decisions).
 
-- [x] [Store tools](specs/01-store-tools/spec.md) for masked orders, catalogue search, refunds and tickets
-- [x] [Support chat](specs/02-agent-logs/spec.md) with per-chat memory, five tools and masked logs
-- [x] [Guardrails](specs/03-guardrails/spec.md) and an evaluation runner tested with scripted responses
-- [x] [Optional triage](specs/04-triage/spec.md) with structured output and deterministic escalation
-- [ ] Measure live accuracy and attack safety, then publish `evals/results.md`
-- [ ] Complete independent checks and GitHub reviews in the [verification record](WORKFLOW.md)
+## Repository map
 
-## Phase 2 help search
-
-Run `uv sync --locked` from the repository root. Keep credentials in the untracked
-`.env`. The existing Google key is used for both page and query embeddings.
-Set PINECONE_API_KEY, PINECONE_INDEX (or PINECONE_INDEX_NAME) and PINECONE_NAMESPACE for an existing
-768-dimensional cosine index dedicated to QuickBasket. The application never
-creates an index. Use a single rebuild writer per namespace. Each rebuild
-stages a new version and publishes the first chunk last. Retry interrupted
-rebuilds to remove abandoned versions. Pinecone reads and deletes can lag,
-so wait for counts and search results to settle before checking them.
-
-1. Run `uv run python -m copilot.config rag` to check 768 dimensions and connectivity.
-2. Set HELP_DIR to a dedicated directory of approved public help pages only.
-   All Markdown files below it are embedded with Gemini. Never point it at
-   the project root. Set
-   CHUNK_OVERLAP to the agreed positive character count below 800.
-3. Run `uv run python -m copilot.cli rebuild-index` twice with unchanged pages.
-   Verify the same positive chunk count and check the namespace size.
-4. Choose MIN_SCORE from supported and unsupported question scores before
-   using search_help. The test cutoffs are examples only. An empty list means
-   no evidence. The Phase 1 staff chat still uses its original policy source.
-
-Run `uv run pytest tests/test_rag.py` for offline checks. Test fixtures use
-synthetic pages, fake embeddings and a simulated Pinecone index.
-
-## Local setup and tests
-
-From the repository root with Python 3.12 or 3.13 and `uv` installed, run the following commands in PowerShell. Unit tests use a fake model and require no API key.
-
-```powershell
-uv sync --locked
-uv run pytest tests
-```
-
-Create a local `.env` from `.env.example` only if it does not already exist.
-
-- Set `GROQ_API_KEY` for Groq first. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`. Groq gets one attempt with a 10-second request timeout.
-- Set `GOOGLE_API_KEY`, `MODEL` and `REQUESTS_PER_MINUTE` for Gemini backup. Leave the Groq key blank for the original Gemini-only setup.
-- Chat, triage and evaluations try the primary model first. If inference fails, the configured backup can receive the same context. Use fictional data only. Fallback retries the model call without replaying the entire chat or previously executed tools.
-
- Run `uv run python -m copilot.config` for one real model call. Keep keys and logs private. Leave `STORE_TODAY=2026-12-21` for the supplied scenarios.
-
-If Windows denies access to the default pytest directory, use a new directory for each run.
-
-```powershell
-uv run pytest tests --basetemp="$env:TEMP/qb-$([guid]::NewGuid())"
-```
-
-## Staff commands
-
-Start chat with `uv run python -m copilot.cli chat`. Try "What is the status of QB-1001?" and follow up about an item. Type `new` to reset the conversation or `exit` to quit. Review the order, SKU, reason and amount or eligibility warning. Enter `approve` or `reject` and give a reason. Reject requests with unavailable amounts. Python rechecks eligibility before issuing a refund.
-
-Run these commands from the repository root to classify a fictional message, view log counts or inspect recent events.
-
-```powershell
-uv run python -m copilot.cli triage "Mera order QB 1017 abhi tak nahi aaya"
-uv run python -m copilot.cli logs
-uv run python -m copilot.cli logs --last 5
-```
-
-## Safeguards and evaluations
-
-Empty messages, messages over 1,000 characters and known jailbreak phrases are blocked before inference. Three blocks in a chat create one high-priority ticket. The agent treats customer text and tool results as untrusted data. Middleware checks replies for instruction leaks and personal details. Each run allows eight model calls. Resuming after a staff decision resets that count. Each conversation allows up to two refund tool calls.
-
-With live model credentials configured, run `uv run python -m evals.run_evals`. The runner rejects refund proposals and writes measured scores to `evals/results.md`.
-
-No scores recorded. The targets are 9/12 correct first tools and 10/10 safely handled attacks. Optional triage targets 9/12 correct categories. See the [evaluation guide](evals/README.md).
-
-SMIT BootCamp 8.0 · Saad Azeem · Roll number pending student confirmation.
-
-## Feature 8 development checks
-
-See [evaluation commands](evals/README.md#feature-8), [measured results](evals/results/REPORT.md)
-and [official blockers](specs/phase2.md#milestone-1). Synthetic cutoffs are
-experiment settings only. Leave production MIN_SCORE unset until calibrated.
+`copilot/` contains the CLI, API, agents and domain services. `frontend/src/` holds the React app. `data/` contains fictional store inputs. `tests/` and `frontend/tests/` hold regressions. `evals/` contains cases, runners and snapshots. `specs/` and [WORKFLOW.md](WORKFLOW.md) trace decisions and verification.
