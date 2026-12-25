@@ -12,7 +12,7 @@ test.beforeEach(async ({page})=>{
       if(msg==='expire')return route.fulfill({status:401})
       if(msg==='slow') {await new Promise(r=>setTimeout(r,600));return route.fulfill({status:503,body:'private error'})}
       return route.fulfill({json:msg==='refund'?{answer:'Request RR-test PENDING_APPROVAL. No refund has been issued.',citations:[]}:
-        {answer:'<script>unsafe</script>',citations:[{title:'Guide',heading:'Apples',excerpt:'Sample excerpt'}]}})
+        {answer:'<script>unsafe</script> [link](javascript:alert(1))',citations:[{title:'Guide',heading:'Apples',excerpt:'Sample excerpt'}]}})
     }
     if(req.method()==='POST')return route.fulfill({status:201,json:ticket})
     return route.fulfill({json:url.search?{tickets:[ticket],limit:20,offset:0}:ticket})
@@ -45,6 +45,8 @@ test('W chat loading, errors, safe sources and pending text',async({page})=>{
       await page.getByText(/Guide/).click()
       await expect(page.getByText('Sample excerpt')).toBeVisible()
       await expect(page.getByText('<script>unsafe</script>')).toBeVisible()
+      await expect(page.locator('.reply a, .reply script')).toHaveCount(0)
+      await expect(page.getByText('[link](javascript:alert(1))')).toBeVisible()
     }
   }
   await expect(page.getByText(/PENDING_APPROVAL/)).toBeVisible()
@@ -60,4 +62,19 @@ test('W list, create and open ticket detail',async({page})=>{
   await page.getByLabel('Summary').fill('Missing apples')
   await page.getByRole('button',{name:'Create ticket'}).click()
   await expect(page.getByText(/Ticket created/)).toBeVisible()
+})
+
+test('G18 interrupted write has no implicit retry or browser persistence',async({page})=>{
+  let count=0
+  await page.getByRole('link',{name:'My Tickets'}).click()
+  await page.getByRole('button',{name:'New ticket'}).click()
+  await page.route('**/api/tickets',async route=>{
+    count++
+    await route.abort('failed')
+  })
+  await page.getByLabel('Summary').fill('Sample')
+  await page.getByRole('button',{name:'Create ticket'}).click()
+  await expect(page.getByRole('alert')).toContainText('Connection interrupted')
+  expect(count).toBe(1)
+  expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length])).toEqual([0,0])
 })

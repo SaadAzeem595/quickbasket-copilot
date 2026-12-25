@@ -13,6 +13,9 @@ def pii_patterns() -> dict[str, str]:
 
 
 def mask_pii(text: str) -> str:
+    # Keep pasted bearer credentials out of tool inputs, ticket rows and logs.
+    text = re.sub(r"(?i)\bbearer\s+[a-z0-9._~+/=-]+|(?<![\w-])[a-z0-9_-]{43}(?![\w-])",
+                  "[TOKEN]", text)
     for label, pattern in pii_patterns().items():
         text = re.sub(pattern, f"[{label}]", text)
     return text

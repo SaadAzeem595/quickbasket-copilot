@@ -717,3 +717,26 @@ Final checks from repository root (see README for installation)
   tickets, confirmed pending refund without issuance, logout, reload and
   mobile isolation. Captures at 1440x920, 768x1024 and 390x844.
 - No live external model or vector calls needed. Official gaps in specs/phase2.md.
+
+## Milestone 2 - Feature 8 development verification, 2026-12-23
+
+Found both branches at 7f09fdc3a19f4d665f2fde9149c71a30da012832.
+Retained pending Feature 8 controls, tests and bounded live evidence.
+No duplicate provider run. User requested one uncommitted milestone,
+superseding per-task commits. Independent acceptance remains open.
+
+- Added explicit browser coverage of Markdown links. Verified inherited G15
+  window across sessions, pasted token masking and retrieved receipt filtering.
+  No prior failing run for those pending changes independently established.
+- Backend 352 passed in 102.86s including 346 existing tests. No removals.
+  Frontend typecheck, lint, build and four mock Chrome tests passed.
+  Reused the verified test server after a teardown stall. Closed it afterward.
+  Isolated browser_demo passed separately with project Python and compiled
+  assets. Six screenshots under frontend/evidence. SQLite verified two tickets,
+  one pending request and zero issued refunds.
+- uv lock --check --offline passed. uv audit --locked reported no known
+  vulnerabilities in 71 packages. npm audit reported zero. Focused scan of
+  132 tracked, pending and built files against three configured values and
+  common key formats found no matches. .env ignored. No dependency changes.
+- [Results and timings](evals/results/REPORT.md) separate the fresh offline
+  runs from saved live samples. [Outstanding decisions](specs/phase2.md#milestone-1).

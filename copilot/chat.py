@@ -9,7 +9,7 @@ from threading import Lock
 from pydantic import BaseModel, ConfigDict, PositiveFloat, PositiveInt
 
 from copilot.customer_agent import CustomerReply
-from copilot.sessions import Clock, Limited, Sessions
+from copilot.sessions import Clock, Limited, RequestWindow, Sessions
 
 ChatAgent = Callable[[Sessions, str, str], CustomerReply]
 
@@ -33,6 +33,7 @@ class ChatGuard:
         self.limits = limits
         self.clock = clock
         self._lock = Lock()
+        self._ten_minutes = RequestWindow(20, 600, clock)
         self._starts: dict[str, list[datetime]] = {}
         self._active: dict[str, int] = {}
         self._pool = ThreadPoolExecutor(max_workers=limits.workers, thread_name_prefix="chat")
@@ -57,6 +58,7 @@ class ChatGuard:
                     or self._active.get(customer, 0) >= self.limits.concurrent
                     or sum(self._active.values()) >= self.limits.workers):
                 raise Limited
+            self._ten_minutes.check(customer)
             self._starts.setdefault(customer, []).append(now)
             self._active[customer] = self._active.get(customer, 0) + 1
 

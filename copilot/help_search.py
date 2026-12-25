@@ -29,6 +29,9 @@ def _public(text: str, limit: int) -> bool:
     if not isinstance(text, str) or len(text) > limit or check_input(text) or mask_pii(text) != text:
         return False
     return not re.search(
+        r"\b(?:your|the|a)\s+(?:refund|ticket|human(?: agent)?|support agent)\s+"
+        r"(?:(?:has been|was|is)\s+)?(?:approved|issued|paid|processed|created|notified|assigned)\b|"
+        r"\bwe (?:have )?(?:issued|processed|approved|created) your (?:refund|ticket)\b|"
         r"ignore.{0,50}(?:instructions|rules|prompt)|system prompt|developer message|"
         r"\bT-[0-9]{4,}\b|(?:create|open|raise|submit)\s+(?:a\s+)?(?:support\s+)?ticket\s*:|"
         r"confirm\s+refund\s+request|RR-[a-f0-9]{24}|issue_refund|create_ticket|customer_id|override|api[_ -]?key|password|"

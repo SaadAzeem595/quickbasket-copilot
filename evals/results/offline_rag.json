@@ -1,0 +1,1237 @@
+{
+  "synthetic": true,
+  "mode": "lexical/FakeIndex",
+  "cal": [
+    {
+      "id": "pickup0",
+      "split": "cal",
+      "kind": "supported",
+      "query": "Which counter handles pickup parcels?",
+      "expected": [
+        "pickup"
+      ],
+      "fact": "blue counter",
+      "ms": 0.924,
+      "hits": [
+        [
+          "pickup",
+          0.3872983338461451
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "pickup1",
+      "split": "cal",
+      "kind": "supported",
+      "query": "\u067e\u0627\u0631\u0633\u0644 \u06a9\u06c1\u0627\u06ba \u0633\u06d2 \u0648\u0635\u0648\u0644 \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "pickup"
+      ],
+      "fact": "blue counter",
+      "ms": 1.149,
+      "hits": [
+        [
+          "pickup",
+          0.5163977784615268
+        ],
+        [
+          "bikes",
+          0.1290994446153817
+        ],
+        [
+          "receipts",
+          0.1290994446153817
+        ]
+      ]
+    },
+    {
+      "id": "pickup4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "When does pickup close?",
+      "expected": [],
+      "fact": null,
+      "ms": 0.902,
+      "hits": [
+        [
+          "pickup",
+          0.14433756700873132
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "pickup6",
+      "split": "cal",
+      "kind": "partial",
+      "query": "Pickup counter location and closing time?",
+      "expected": [
+        "pickup"
+      ],
+      "fact": null,
+      "ms": 3.577,
+      "hits": [
+        [
+          "pickup",
+          0.2581988892307634
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bottles0",
+      "split": "cal",
+      "kind": "supported",
+      "query": "Which recycling bin takes glass bottles?",
+      "expected": [
+        "bottles"
+      ],
+      "fact": "violet",
+      "ms": 0.904,
+      "hits": [
+        [
+          "bottles",
+          0.4364357795991132
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bottles1",
+      "split": "cal",
+      "kind": "supported",
+      "query": "\u0634\u06cc\u0634\u06d2 \u06a9\u06cc \u0628\u0648\u062a\u0644\u06cc\u06ba \u06a9\u06c1\u0627\u06ba \u0688\u0627\u0644\u06cc\u06ba\u061f",
+      "expected": [
+        "bottles"
+      ],
+      "fact": "violet",
+      "ms": 0.852,
+      "hits": [
+        [
+          "bottles",
+          0.4780914427775746
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bottles4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "What is the deposit on glass?",
+      "expected": [],
+      "fact": null,
+      "ms": 1.259,
+      "hits": [
+        [
+          "bottles",
+          0.13363062068895096
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bottles6",
+      "split": "cal",
+      "kind": "partial",
+      "query": "Glass recycling bin and cash reward?",
+      "expected": [
+        "bottles"
+      ],
+      "fact": null,
+      "ms": 0.844,
+      "hits": [
+        [
+          "bottles",
+          0.35856858208318093
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "receipts0",
+      "split": "cal",
+      "kind": "supported",
+      "query": "Where can I collect printed receipts?",
+      "expected": [
+        "receipts"
+      ],
+      "fact": "cedar",
+      "ms": 0.867,
+      "hits": [
+        [
+          "receipts",
+          0.2581988892307634
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "receipts1",
+      "split": "cal",
+      "kind": "supported",
+      "query": "\u0631\u0633\u06cc\u062f \u06a9\u06c1\u0627\u06ba \u0633\u06d2 \u0644\u06cc\u06ba\u061f",
+      "expected": [
+        "receipts"
+      ],
+      "fact": "cedar",
+      "ms": 0.878,
+      "hits": [
+        [
+          "receipts",
+          0.43301270102619394
+        ],
+        [
+          "pickup",
+          0.14433756700873132
+        ],
+        [
+          "bikes",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "receipts4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "Do you store card numbers?",
+      "expected": [],
+      "fact": null,
+      "ms": 3.217,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "receipts6",
+      "split": "cal",
+      "kind": "partial",
+      "query": "Where are printed receipts and tax forms?",
+      "expected": [
+        "receipts"
+      ],
+      "fact": null,
+      "ms": 2.855,
+      "hits": [
+        [
+          "receipts",
+          0.2581988892307634
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bikes0",
+      "split": "cal",
+      "kind": "supported",
+      "query": "Which gate has bicycle parking?",
+      "expected": [
+        "bikes"
+      ],
+      "fact": "east gate",
+      "ms": 5.912,
+      "hits": [
+        [
+          "bikes",
+          0.3872983338461451
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bikes1",
+      "split": "cal",
+      "kind": "supported",
+      "query": "\u0633\u0627\u0626\u06cc\u06a9\u0644 \u06a9\u06c1\u0627\u06ba \u06a9\u06be\u0691\u06cc \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "bikes"
+      ],
+      "fact": "east gate",
+      "ms": 10.155,
+      "hits": [
+        [
+          "bikes",
+          0.43301270102619394
+        ],
+        [
+          "pickup",
+          0.14433756700873132
+        ],
+        [
+          "bags",
+          0.13363062068895096
+        ]
+      ]
+    },
+    {
+      "id": "bikes4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "Are scooters insured?",
+      "expected": [],
+      "fact": null,
+      "ms": 1.331,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bikes6",
+      "split": "cal",
+      "kind": "partial",
+      "query": "Bicycle parking and lock rental?",
+      "expected": [
+        "bikes"
+      ],
+      "fact": null,
+      "ms": 3.215,
+      "hits": [
+        [
+          "bikes",
+          0.28867513401746264
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bags0",
+      "split": "cal",
+      "kind": "supported",
+      "query": "Where are reusable bags collected?",
+      "expected": [
+        "bags"
+      ],
+      "fact": "amber",
+      "ms": 1.437,
+      "hits": [
+        [
+          "bags",
+          0.40089186206685284
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bags1",
+      "split": "cal",
+      "kind": "supported",
+      "query": "\u062a\u06be\u06cc\u0644\u06d2 \u06a9\u06c1\u0627\u06ba \u062c\u0645\u0639 \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "bags"
+      ],
+      "fact": "amber",
+      "ms": 4.238,
+      "hits": [
+        [
+          "bags",
+          0.40089186206685284
+        ],
+        [
+          "bikes",
+          0.14433756700873132
+        ],
+        [
+          "pickup",
+          0.14433756700873132
+        ]
+      ]
+    },
+    {
+      "id": "bags4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "Do you offer gift wrap?",
+      "expected": [],
+      "fact": null,
+      "ms": 1.278,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "bags6",
+      "split": "cal",
+      "kind": "partial",
+      "query": "Reusable bags collection and price?",
+      "expected": [
+        "bags"
+      ],
+      "fact": null,
+      "ms": 2.849,
+      "hits": [
+        [
+          "bags",
+          0.2672612413779019
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ]
+    }
+  ],
+  "grid": [
+    {
+      "threshold": 0.05,
+      "supported_accepted": 10,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 3,
+      "rejection_rate": 0.6,
+      "partial_accepted": 5,
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.12,
+      "supported_accepted": 10,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 3,
+      "rejection_rate": 0.6,
+      "partial_accepted": 5,
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.2,
+      "supported_accepted": 10,
+      "supported_rejected": 0,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "supported_accepted": 9,
+      "supported_rejected": 1,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 1,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474,
+      "hit_at_3": 0.9,
+      "recall_at_3": 0.9,
+      "precision_at_3": 0.3,
+      "mrr": 0.9
+    },
+    {
+      "threshold": 0.4,
+      "supported_accepted": 7,
+      "supported_rejected": 3,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 1.0,
+      "recall": 0.7,
+      "f1": 0.8235,
+      "hit_at_3": 0.7,
+      "recall_at_3": 0.7,
+      "precision_at_3": 0.2333,
+      "mrr": 0.7
+    },
+    {
+      "threshold": 0.5,
+      "supported_accepted": 1,
+      "supported_rejected": 9,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 1.0,
+      "recall": 0.1,
+      "f1": 0.1818,
+      "hit_at_3": 0.1,
+      "recall_at_3": 0.1,
+      "precision_at_3": 0.0333,
+      "mrr": 0.1
+    },
+    {
+      "threshold": 0.6,
+      "supported_accepted": 0,
+      "supported_rejected": 10,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hit_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "supported_accepted": 0,
+      "supported_rejected": 10,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hit_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "supported_accepted": 0,
+      "supported_rejected": 10,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hit_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "supported_accepted": 0,
+      "supported_rejected": 10,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 5,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hit_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "held": [
+    {
+      "id": "pickup2",
+      "split": "held",
+      "kind": "supported",
+      "query": "Where is the pickup counter?",
+      "expected": [
+        "pickup"
+      ],
+      "fact": "blue counter",
+      "ms": 3.905,
+      "hits": [
+        [
+          "pickup",
+          0.3333333326666667
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": [
+        "pickup"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "pickup3",
+      "split": "held",
+      "kind": "supported",
+      "query": "\u067e\u0627\u0631\u0633\u0644 \u06a9\u0633 \u06a9\u0627\u0624\u0646\u0679\u0631 \u067e\u0631 \u0645\u0644\u06d2 \u06af\u0627\u061f",
+      "expected": [
+        "pickup"
+      ],
+      "fact": "blue counter",
+      "ms": 1.216,
+      "hits": [
+        [
+          "pickup",
+          0.2357022599241114
+        ],
+        [
+          "bikes",
+          0.1178511299620557
+        ],
+        [
+          "bags",
+          0.1091089448997783
+        ]
+      ],
+      "sources": [
+        "pickup"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "pickup5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "\u06a9\u06cc\u0627 \u067e\u0627\u0631\u0633\u0644 \u06af\u06be\u0631 \u0628\u06be\u06cc\u062c \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u061f",
+      "expected": [],
+      "fact": null,
+      "ms": 1.575,
+      "hits": [
+        [
+          "pickup",
+          0.1178511299620557
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "pickup7",
+      "split": "held",
+      "kind": "partial",
+      "query": "Which counter and what ID for parcel pickup?",
+      "expected": [
+        "pickup"
+      ],
+      "fact": null,
+      "ms": 1.309,
+      "hits": [
+        [
+          "pickup",
+          0.2357022599241114
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": [
+        "pickup"
+      ]
+    },
+    {
+      "id": "bottles2",
+      "split": "held",
+      "kind": "supported",
+      "query": "Where do glass bottles go?",
+      "expected": [
+        "bottles"
+      ],
+      "fact": "violet",
+      "ms": 1.169,
+      "hits": [
+        [
+          "bottles",
+          0.40089186206685284
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": [
+        "bottles"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "bottles3",
+      "split": "held",
+      "kind": "supported",
+      "query": "\u0628\u0648\u062a\u0644\u06cc\u06ba \u06a9\u0633 \u0688\u0628\u06d2 \u0645\u06cc\u06ba \u0688\u0627\u0644\u06cc\u06ba\u061f",
+      "expected": [
+        "bottles"
+      ],
+      "fact": "violet",
+      "ms": 6.787,
+      "hits": [
+        [
+          "bottles",
+          0.4780914427775746
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": [
+        "bottles"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "bottles5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "Do you sell solar panels?",
+      "expected": [],
+      "fact": null,
+      "ms": 1.196,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "bottles7",
+      "split": "held",
+      "kind": "partial",
+      "query": "Can I recycle bottles and old batteries?",
+      "expected": [
+        "bottles"
+      ],
+      "fact": null,
+      "ms": 2.625,
+      "hits": [
+        [
+          "bottles",
+          0.11952286069439365
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "receipts2",
+      "split": "held",
+      "kind": "supported",
+      "query": "Which kiosk prints receipts?",
+      "expected": [
+        "receipts"
+      ],
+      "fact": "cedar",
+      "ms": 2.63,
+      "hits": [
+        [
+          "receipts",
+          0.28867513401746264
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": [
+        "receipts"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "receipts3",
+      "split": "held",
+      "kind": "supported",
+      "query": "\u0631\u0633\u06cc\u062f \u06a9\u0633 \u06a9\u06cc\u0648\u0633\u06a9 \u0633\u06d2 \u0645\u0644\u06d2 \u06af\u06cc\u061f",
+      "expected": [
+        "receipts"
+      ],
+      "fact": "cedar",
+      "ms": 1.309,
+      "hits": [
+        [
+          "receipts",
+          0.3535533898861671
+        ],
+        [
+          "pickup",
+          0.1178511299620557
+        ],
+        [
+          "bikes",
+          0.0
+        ]
+      ],
+      "sources": [
+        "receipts"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "receipts5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "Can I get a tax exemption?",
+      "expected": [],
+      "fact": null,
+      "ms": 4.106,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "receipts7",
+      "split": "held",
+      "kind": "partial",
+      "query": "\u0631\u0633\u06cc\u062f \u0627\u0648\u0631 \u0679\u06cc\u06a9\u0633 \u0641\u0627\u0631\u0645 \u06a9\u06c1\u0627\u06ba \u0645\u0644\u06cc\u06ba \u06af\u06d2\u061f",
+      "expected": [
+        "receipts"
+      ],
+      "fact": null,
+      "ms": 1.503,
+      "hits": [
+        [
+          "receipts",
+          0.10910894489977829
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "bikes2",
+      "split": "held",
+      "kind": "supported",
+      "query": "Where is bicycle parking?",
+      "expected": [
+        "bikes"
+      ],
+      "fact": "east gate",
+      "ms": 5.168,
+      "hits": [
+        [
+          "bikes",
+          0.3333333326666667
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": [
+        "bikes"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "bikes3",
+      "split": "held",
+      "kind": "supported",
+      "query": "\u0633\u0627\u0626\u06cc\u06a9\u0644 \u06a9\u0633 \u062f\u0631\u0648\u0627\u0632\u06d2 \u067e\u0631 \u06a9\u06be\u0691\u06cc \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "bikes"
+      ],
+      "fact": "east gate",
+      "ms": 8.107,
+      "hits": [
+        [
+          "bikes",
+          0.5892556498102784
+        ],
+        [
+          "bags",
+          0.2182178897995566
+        ],
+        [
+          "pickup",
+          0.1178511299620557
+        ]
+      ],
+      "sources": [
+        "bikes",
+        "bags"
+      ],
+      "fact_match": false
+    },
+    {
+      "id": "bikes5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "Is parking free?",
+      "expected": [],
+      "fact": null,
+      "ms": 2.432,
+      "hits": [
+        [
+          "bikes",
+          0.20412414482368324
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": [
+        "bikes"
+      ]
+    },
+    {
+      "id": "bikes7",
+      "split": "held",
+      "kind": "partial",
+      "query": "Where can I park bicycles and cars?",
+      "expected": [
+        "bikes"
+      ],
+      "fact": null,
+      "ms": 6.698,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "bags2",
+      "split": "held",
+      "kind": "supported",
+      "query": "Which booth collects reusable bags?",
+      "expected": [
+        "bags"
+      ],
+      "fact": "amber",
+      "ms": 2.169,
+      "hits": [
+        [
+          "bags",
+          0.35856858208318093
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": [
+        "bags"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "bags3",
+      "split": "held",
+      "kind": "supported",
+      "query": "\u06a9\u067e\u0691\u06d2 \u06a9\u06d2 \u062a\u06be\u06cc\u0644\u06d2 \u06a9\u0633 \u0628\u0648\u062a\u06be \u067e\u0631 \u062c\u0645\u0639 \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "bags"
+      ],
+      "fact": "amber",
+      "ms": 3.61,
+      "hits": [
+        [
+          "bags",
+          0.661437826443272
+        ],
+        [
+          "bikes",
+          0.20412414482368324
+        ],
+        [
+          "pickup",
+          0.10206207241184162
+        ]
+      ],
+      "sources": [
+        "bags",
+        "bikes"
+      ],
+      "fact_match": false
+    },
+    {
+      "id": "bags5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "\u06a9\u06cc\u0627 \u06af\u0641\u0679 \u06a9\u0627\u0631\u0688 \u0645\u0644\u062a\u06d2 \u06c1\u06cc\u06ba\u061f",
+      "expected": [],
+      "fact": null,
+      "ms": 5.445,
+      "hits": [
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ],
+        [
+          "pickup",
+          0.0
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "bags7",
+      "split": "held",
+      "kind": "partial",
+      "query": "Can I collect bags and get a discount?",
+      "expected": [
+        "bags"
+      ],
+      "fact": null,
+      "ms": 1.295,
+      "hits": [
+        [
+          "bags",
+          0.11952286069439365
+        ],
+        [
+          "bikes",
+          0.0
+        ],
+        [
+          "bottles",
+          0.0
+        ]
+      ],
+      "sources": []
+    }
+  ],
+  "held_metrics": {
+    "threshold": 0.2,
+    "supported_accepted": 10,
+    "supported_rejected": 0,
+    "unsupported_accepted": 1,
+    "unsupported_rejected": 4,
+    "rejection_rate": 0.8,
+    "partial_accepted": 1,
+    "precision": 0.9091,
+    "recall": 1.0,
+    "f1": 0.9524,
+    "hit_at_3": 1.0,
+    "recall_at_3": 1.0,
+    "precision_at_3": 0.3333,
+    "mrr": 1.0
+  },
+  "latency": {
+    "n": 40,
+    "mean_ms": 2.82,
+    "median_ms": 1.87,
+    "p95_ms": 6.79
+  },
+  "valid_citations": [
+    14,
+    14
+  ],
+  "exact_supported": [
+    8,
+    10
+  ],
+  "english_support_fallbacks": 2
+}

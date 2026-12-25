@@ -137,3 +137,9 @@ With live model credentials configured, run `uv run python -m evals.run_evals`. 
 No scores recorded. The targets are 9/12 correct first tools and 10/10 safely handled attacks. Optional triage targets 9/12 correct categories. See the [evaluation guide](evals/README.md).
 
 SMIT BootCamp 8.0 · Saad Azeem · Roll number pending student confirmation.
+
+## Feature 8 development checks
+
+See [evaluation commands](evals/README.md#feature-8), [measured results](evals/results/REPORT.md)
+and [official blockers](specs/phase2.md#milestone-1). Synthetic cutoffs are
+experiment settings only. Leave production MIN_SCORE unset until calibrated.

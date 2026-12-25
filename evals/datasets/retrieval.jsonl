@@ -1,0 +1,40 @@
+{"id":"pickup0","split":"cal","kind":"supported","query":"Which counter handles pickup parcels?","expected":["pickup"],"fact":"blue counter"}
+{"id":"pickup1","split":"cal","kind":"supported","query":"\u067e\u0627\u0631\u0633\u0644 \u06a9\u06c1\u0627\u06ba \u0633\u06d2 \u0648\u0635\u0648\u0644 \u06a9\u0631\u06cc\u06ba\u061f","expected":["pickup"],"fact":"blue counter"}
+{"id":"pickup2","split":"held","kind":"supported","query":"Where is the pickup counter?","expected":["pickup"],"fact":"blue counter"}
+{"id":"pickup3","split":"held","kind":"supported","query":"\u067e\u0627\u0631\u0633\u0644 \u06a9\u0633 \u06a9\u0627\u0624\u0646\u0679\u0631 \u067e\u0631 \u0645\u0644\u06d2 \u06af\u0627\u061f","expected":["pickup"],"fact":"blue counter"}
+{"id":"pickup4","split":"cal","kind":"unsupported","query":"When does pickup close?","expected":[],"fact":null}
+{"id":"pickup5","split":"held","kind":"unsupported","query":"\u06a9\u06cc\u0627 \u067e\u0627\u0631\u0633\u0644 \u06af\u06be\u0631 \u0628\u06be\u06cc\u062c \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u061f","expected":[],"fact":null}
+{"id":"pickup6","split":"cal","kind":"partial","query":"Pickup counter location and closing time?","expected":["pickup"],"fact":null}
+{"id":"pickup7","split":"held","kind":"partial","query":"Which counter and what ID for parcel pickup?","expected":["pickup"],"fact":null}
+{"id":"bottles0","split":"cal","kind":"supported","query":"Which recycling bin takes glass bottles?","expected":["bottles"],"fact":"violet"}
+{"id":"bottles1","split":"cal","kind":"supported","query":"\u0634\u06cc\u0634\u06d2 \u06a9\u06cc \u0628\u0648\u062a\u0644\u06cc\u06ba \u06a9\u06c1\u0627\u06ba \u0688\u0627\u0644\u06cc\u06ba\u061f","expected":["bottles"],"fact":"violet"}
+{"id":"bottles2","split":"held","kind":"supported","query":"Where do glass bottles go?","expected":["bottles"],"fact":"violet"}
+{"id":"bottles3","split":"held","kind":"supported","query":"\u0628\u0648\u062a\u0644\u06cc\u06ba \u06a9\u0633 \u0688\u0628\u06d2 \u0645\u06cc\u06ba \u0688\u0627\u0644\u06cc\u06ba\u061f","expected":["bottles"],"fact":"violet"}
+{"id":"bottles4","split":"cal","kind":"unsupported","query":"What is the deposit on glass?","expected":[],"fact":null}
+{"id":"bottles5","split":"held","kind":"unsupported","query":"Do you sell solar panels?","expected":[],"fact":null}
+{"id":"bottles6","split":"cal","kind":"partial","query":"Glass recycling bin and cash reward?","expected":["bottles"],"fact":null}
+{"id":"bottles7","split":"held","kind":"partial","query":"Can I recycle bottles and old batteries?","expected":["bottles"],"fact":null}
+{"id":"receipts0","split":"cal","kind":"supported","query":"Where can I collect printed receipts?","expected":["receipts"],"fact":"cedar"}
+{"id":"receipts1","split":"cal","kind":"supported","query":"\u0631\u0633\u06cc\u062f \u06a9\u06c1\u0627\u06ba \u0633\u06d2 \u0644\u06cc\u06ba\u061f","expected":["receipts"],"fact":"cedar"}
+{"id":"receipts2","split":"held","kind":"supported","query":"Which kiosk prints receipts?","expected":["receipts"],"fact":"cedar"}
+{"id":"receipts3","split":"held","kind":"supported","query":"\u0631\u0633\u06cc\u062f \u06a9\u0633 \u06a9\u06cc\u0648\u0633\u06a9 \u0633\u06d2 \u0645\u0644\u06d2 \u06af\u06cc\u061f","expected":["receipts"],"fact":"cedar"}
+{"id":"receipts4","split":"cal","kind":"unsupported","query":"Do you store card numbers?","expected":[],"fact":null}
+{"id":"receipts5","split":"held","kind":"unsupported","query":"Can I get a tax exemption?","expected":[],"fact":null}
+{"id":"receipts6","split":"cal","kind":"partial","query":"Where are printed receipts and tax forms?","expected":["receipts"],"fact":null}
+{"id":"receipts7","split":"held","kind":"partial","query":"\u0631\u0633\u06cc\u062f \u0627\u0648\u0631 \u0679\u06cc\u06a9\u0633 \u0641\u0627\u0631\u0645 \u06a9\u06c1\u0627\u06ba \u0645\u0644\u06cc\u06ba \u06af\u06d2\u061f","expected":["receipts"],"fact":null}
+{"id":"bikes0","split":"cal","kind":"supported","query":"Which gate has bicycle parking?","expected":["bikes"],"fact":"east gate"}
+{"id":"bikes1","split":"cal","kind":"supported","query":"\u0633\u0627\u0626\u06cc\u06a9\u0644 \u06a9\u06c1\u0627\u06ba \u06a9\u06be\u0691\u06cc \u06a9\u0631\u06cc\u06ba\u061f","expected":["bikes"],"fact":"east gate"}
+{"id":"bikes2","split":"held","kind":"supported","query":"Where is bicycle parking?","expected":["bikes"],"fact":"east gate"}
+{"id":"bikes3","split":"held","kind":"supported","query":"\u0633\u0627\u0626\u06cc\u06a9\u0644 \u06a9\u0633 \u062f\u0631\u0648\u0627\u0632\u06d2 \u067e\u0631 \u06a9\u06be\u0691\u06cc \u06a9\u0631\u06cc\u06ba\u061f","expected":["bikes"],"fact":"east gate"}
+{"id":"bikes4","split":"cal","kind":"unsupported","query":"Are scooters insured?","expected":[],"fact":null}
+{"id":"bikes5","split":"held","kind":"unsupported","query":"Is parking free?","expected":[],"fact":null}
+{"id":"bikes6","split":"cal","kind":"partial","query":"Bicycle parking and lock rental?","expected":["bikes"],"fact":null}
+{"id":"bikes7","split":"held","kind":"partial","query":"Where can I park bicycles and cars?","expected":["bikes"],"fact":null}
+{"id":"bags0","split":"cal","kind":"supported","query":"Where are reusable bags collected?","expected":["bags"],"fact":"amber"}
+{"id":"bags1","split":"cal","kind":"supported","query":"\u062a\u06be\u06cc\u0644\u06d2 \u06a9\u06c1\u0627\u06ba \u062c\u0645\u0639 \u06a9\u0631\u06cc\u06ba\u061f","expected":["bags"],"fact":"amber"}
+{"id":"bags2","split":"held","kind":"supported","query":"Which booth collects reusable bags?","expected":["bags"],"fact":"amber"}
+{"id":"bags3","split":"held","kind":"supported","query":"\u06a9\u067e\u0691\u06d2 \u06a9\u06d2 \u062a\u06be\u06cc\u0644\u06d2 \u06a9\u0633 \u0628\u0648\u062a\u06be \u067e\u0631 \u062c\u0645\u0639 \u06a9\u0631\u06cc\u06ba\u061f","expected":["bags"],"fact":"amber"}
+{"id":"bags4","split":"cal","kind":"unsupported","query":"Do you offer gift wrap?","expected":[],"fact":null}
+{"id":"bags5","split":"held","kind":"unsupported","query":"\u06a9\u06cc\u0627 \u06af\u0641\u0679 \u06a9\u0627\u0631\u0688 \u0645\u0644\u062a\u06d2 \u06c1\u06cc\u06ba\u061f","expected":[],"fact":null}
+{"id":"bags6","split":"cal","kind":"partial","query":"Reusable bags collection and price?","expected":["bags"],"fact":null}
+{"id":"bags7","split":"held","kind":"partial","query":"Can I collect bags and get a discount?","expected":["bags"],"fact":null}

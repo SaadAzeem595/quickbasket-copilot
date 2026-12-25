@@ -173,7 +173,7 @@ language coverage and the K4 Pinecone deviation remain open.
 Authenticated POST /api/chat is verified with synthetic accounts and 6F
 evidence. See the Feature 6 spec and tests/test_chat.py. No official memory
 contract or production provisioning. The approved 10 starts per 60 seconds
-is separate from G15 (20 messages in 10 minutes). G15 remains open.
+is separate from G15 (20 messages in 10 minutes). See Milestone 2 for G15.
 
 ## Feature 5B - A4 and A7 provisional update
 
@@ -221,8 +221,22 @@ are required. See tests/test_milestone.py and frontend/tests/live.spec.ts.
 Outstanding official and production decisions
 - A1/A3/A4/A7/A8 credential provisioning, ownership data, session and memory
   contracts, tool signatures, API schemas and individual W mapping.
-- T-series and G16/G17 official transition, triage, duplicate, rate, staff
+- T-series and G17 official transition, triage, duplicate, rate, staff
   authorization, approval and escalation rules. No external payments or delivery.
 - A5/K7 authoritative help corpus, E1/E2 evaluation and production calibration.
 - Deployment origin, durable sessions, shared limits and release verification.
-  Dedicated Feature 8 evaluation remains separate.
+- K4 mandates Qdrant. Pinecone is owner-approved only. Instructor disposition,
+  E3 cases and rubric, official E2 handover scoring and independent review remain open.
+
+## Milestone 2
+
+This status supersedes earlier Feature 8 planning rows. Use the list above
+for outstanding decisions. See [evaluation evidence](../evals/results/REPORT.md).
+
+| Guide | Current evidence |
+|---|---|
+| G13, G14 | Scoped tools, untrusted retrieval, receipt and ownership regressions pass locally |
+| G15, G16 | Shared customer 20/600s plus burst guard, five failures lock ID for 600s in one process |
+| G17 | Provisional staff review for every request, no customer execution |
+| G18 | Backend-only keys, masked session text and asset scan verified locally |
+| E1-E3 | Official verification blocked. Synthetic development observations only |

@@ -1,0 +1,32 @@
+{
+  "health": {
+    "n": 30,
+    "mean_ms": 4.45,
+    "median_ms": 3.88,
+    "p95_ms": 8.27
+  },
+  "create": {
+    "n": 30,
+    "mean_ms": 20.72,
+    "median_ms": 17.28,
+    "p95_ms": 42.71
+  },
+  "list": {
+    "n": 30,
+    "mean_ms": 13.78,
+    "median_ms": 11.46,
+    "p95_ms": 29.33
+  },
+  "product_chat": {
+    "n": 30,
+    "mean_ms": 59.99,
+    "median_ms": 41.36,
+    "p95_ms": 107.74
+  },
+  "help_chat": {
+    "n": 30,
+    "mean_ms": 9.03,
+    "median_ms": 7.64,
+    "p95_ms": 16.33
+  }
+}

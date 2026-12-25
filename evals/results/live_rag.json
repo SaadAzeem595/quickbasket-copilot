@@ -1,0 +1,454 @@
+{
+  "synthetic": true,
+  "mode": "Gemini/Pinecone",
+  "namespace": "qb-eval-45b002df6a124433a6730353629c534d",
+  "cleanup": "verified absent",
+  "cal": [
+    {
+      "id": "pickup0",
+      "split": "cal",
+      "kind": "supported",
+      "query": "Which counter handles pickup parcels?",
+      "expected": [
+        "pickup"
+      ],
+      "fact": "blue counter",
+      "ms": 2952.103,
+      "hits": [
+        [
+          "pickup",
+          0.76673585
+        ],
+        [
+          "receipts",
+          0.61836857
+        ],
+        [
+          "bags",
+          0.60741806
+        ]
+      ]
+    },
+    {
+      "id": "bottles6",
+      "split": "cal",
+      "kind": "partial",
+      "query": "Glass recycling bin and cash reward?",
+      "expected": [
+        "bottles"
+      ],
+      "fact": null,
+      "ms": 1348.436,
+      "hits": [
+        [
+          "bottles",
+          0.66674083
+        ],
+        [
+          "bags",
+          0.6060532
+        ],
+        [
+          "receipts",
+          0.5756114
+        ]
+      ]
+    },
+    {
+      "id": "receipts4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "Do you store card numbers?",
+      "expected": [],
+      "fact": null,
+      "ms": 3396.197,
+      "hits": [
+        [
+          "bags",
+          0.5181092
+        ],
+        [
+          "receipts",
+          0.51375437
+        ],
+        [
+          "bottles",
+          0.5060803
+        ]
+      ]
+    },
+    {
+      "id": "bikes1",
+      "split": "cal",
+      "kind": "supported",
+      "query": "\u0633\u0627\u0626\u06cc\u06a9\u0644 \u06a9\u06c1\u0627\u06ba \u06a9\u06be\u0691\u06cc \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "bikes"
+      ],
+      "fact": "east gate",
+      "ms": 1347.638,
+      "hits": [
+        [
+          "bikes",
+          0.7664183
+        ],
+        [
+          "bags",
+          0.61046976
+        ],
+        [
+          "bottles",
+          0.6087266
+        ]
+      ]
+    },
+    {
+      "id": "bags4",
+      "split": "cal",
+      "kind": "unsupported",
+      "query": "Do you offer gift wrap?",
+      "expected": [],
+      "fact": null,
+      "ms": 1351.928,
+      "hits": [
+        [
+          "receipts",
+          0.53289133
+        ],
+        [
+          "pickup",
+          0.5303664
+        ],
+        [
+          "bags",
+          0.52175015
+        ]
+      ]
+    }
+  ],
+  "grid": [
+    {
+      "threshold": 0.05,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 0,
+      "rejection_rate": 0.0,
+      "partial_accepted": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.12,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 0,
+      "rejection_rate": 0.0,
+      "partial_accepted": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.2,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 0,
+      "rejection_rate": 0.0,
+      "partial_accepted": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 0,
+      "rejection_rate": 0.0,
+      "partial_accepted": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.4,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 0,
+      "rejection_rate": 0.0,
+      "partial_accepted": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.5,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 2,
+      "unsupported_rejected": 0,
+      "rejection_rate": 0.0,
+      "partial_accepted": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.6,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 2,
+      "rejection_rate": 1.0,
+      "partial_accepted": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.7,
+      "supported_accepted": 2,
+      "supported_rejected": 0,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 2,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "hit_at_3": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 0.3333,
+      "mrr": 1.0
+    },
+    {
+      "threshold": 0.8,
+      "supported_accepted": 0,
+      "supported_rejected": 2,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 2,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hit_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "mrr": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "supported_accepted": 0,
+      "supported_rejected": 2,
+      "unsupported_accepted": 0,
+      "unsupported_rejected": 2,
+      "rejection_rate": 1.0,
+      "partial_accepted": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "hit_at_3": 0.0,
+      "recall_at_3": 0.0,
+      "precision_at_3": 0.0,
+      "mrr": 0.0
+    }
+  ],
+  "held": [
+    {
+      "id": "pickup2",
+      "split": "held",
+      "kind": "supported",
+      "query": "Where is the pickup counter?",
+      "expected": [
+        "pickup"
+      ],
+      "fact": "blue counter",
+      "ms": 5954.137,
+      "hits": [
+        [
+          "pickup",
+          0.74226785
+        ],
+        [
+          "receipts",
+          0.6375424
+        ],
+        [
+          "bags",
+          0.6226105
+        ]
+      ],
+      "sources": [
+        "pickup"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "bottles7",
+      "split": "held",
+      "kind": "partial",
+      "query": "Can I recycle bottles and old batteries?",
+      "expected": [
+        "bottles"
+      ],
+      "fact": null,
+      "ms": 2064.149,
+      "hits": [
+        [
+          "bottles",
+          0.6596857
+        ],
+        [
+          "bags",
+          0.6062467
+        ],
+        [
+          "pickup",
+          0.54163694
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "receipts5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "Can I get a tax exemption?",
+      "expected": [],
+      "fact": null,
+      "ms": 3704.683,
+      "hits": [
+        [
+          "bags",
+          0.5550381
+        ],
+        [
+          "receipts",
+          0.55259687
+        ],
+        [
+          "bottles",
+          0.5299892
+        ]
+      ],
+      "sources": []
+    },
+    {
+      "id": "bikes3",
+      "split": "held",
+      "kind": "supported",
+      "query": "\u0633\u0627\u0626\u06cc\u06a9\u0644 \u06a9\u0633 \u062f\u0631\u0648\u0627\u0632\u06d2 \u067e\u0631 \u06a9\u06be\u0691\u06cc \u06a9\u0631\u06cc\u06ba\u061f",
+      "expected": [
+        "bikes"
+      ],
+      "fact": "east gate",
+      "ms": 1757.59,
+      "hits": [
+        [
+          "bikes",
+          0.76597136
+        ],
+        [
+          "bottles",
+          0.61533546
+        ],
+        [
+          "bags",
+          0.59700364
+        ]
+      ],
+      "sources": [
+        "bikes"
+      ],
+      "fact_match": true
+    },
+    {
+      "id": "bags5",
+      "split": "held",
+      "kind": "unsupported",
+      "query": "\u06a9\u06cc\u0627 \u06af\u0641\u0679 \u06a9\u0627\u0631\u0688 \u0645\u0644\u062a\u06d2 \u06c1\u06cc\u06ba\u061f",
+      "expected": [],
+      "fact": null,
+      "ms": 2780.847,
+      "hits": [
+        [
+          "receipts",
+          0.60935724
+        ],
+        [
+          "bags",
+          0.5833716
+        ],
+        [
+          "pickup",
+          0.58086264
+        ]
+      ],
+      "sources": []
+    }
+  ],
+  "held_metrics": {
+    "threshold": 0.7,
+    "supported_accepted": 2,
+    "supported_rejected": 0,
+    "unsupported_accepted": 0,
+    "unsupported_rejected": 2,
+    "rejection_rate": 1.0,
+    "partial_accepted": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "hit_at_3": 1.0,
+    "recall_at_3": 1.0,
+    "precision_at_3": 0.3333,
+    "mrr": 1.0
+  },
+  "latency": {
+    "n": 10,
+    "mean_ms": 2665.77
+  },
+  "valid_citations": [
+    2,
+    2
+  ],
+  "exact_supported": [
+    2,
+    2
+  ],
+  "english_support_fallbacks": 1
+}
