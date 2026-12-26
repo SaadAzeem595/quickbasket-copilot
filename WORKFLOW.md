@@ -753,3 +753,4 @@ Milestone 3 remains uncommitted pending approval.
 
 ## 2026-12-26 Customer chat correction
 Owner requested implementation of proposed backend fixes after both prompts returned the help fallback. Use the release branch as base. Independent checks remain open.
+RED reproduced help fallback on administrator override and missing order ID. GREEN uv run --locked pytest -q --tb=short --basetemp=.pytest_tmp/chat_green_1226 passed 360 tests including eight new checks. Independent browser review remains open.

@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import re
 from typing import Any
+from uuid import uuid4
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware, ModelFallbackMiddleware, PIIMiddleware
@@ -12,7 +13,8 @@ from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from copilot import config
-from copilot.safety import mask_pii, pii_patterns
+from copilot.logs import log_event
+from copilot.safety import G3_REPLY, check_input, mask_pii, pii_patterns
 from copilot.help_search import Citation, Evidence, render
 from copilot.sessions import Sessions
 from copilot.refunds import RefundService
@@ -95,6 +97,18 @@ def customer_reply(sessions: Sessions, token: str, message: str,
         raise PermissionError("Invalid session")
     if not isinstance(message, str):
         raise TypeError("Expected a text message")
+
+    rule = check_input(message)
+    if rule:
+        log_event("logs/copilot.jsonl", "guardrail_blocked", "WARNING",
+                  thread_id=str(uuid4()), rule=rule, text=message)
+        return CustomerReply(G3_REPLY)
+
+    if re.fullmatch(
+        r"(?:where(?: is|'s) my order|track my order|(?:what(?: is|'s) )?my order status)[?.!]*",
+        " ".join(message.casefold().split()),
+    ):
+        return CustomerReply("Please send your order ID (QB followed by four digits) so I can check its status.")
 
     products = TypeAdapter(list[Product])
 
