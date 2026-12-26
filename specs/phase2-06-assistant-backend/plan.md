@@ -154,3 +154,6 @@ handlers for SQLite. Run focused, full and temporary loopback checks.
 
 ## 6I
 Test the integrated demo and OpenAPI first. Verify isolated restart and the full regression suite.
+
+## Customer chat correction
+Test authenticated requests offline, then apply shared input checks and handle missing tracking IDs before dispatch.

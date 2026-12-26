@@ -273,3 +273,7 @@ checked even if embedded only in the summary. A malformed ticket ID returns
 Verify the seven operations across shared sessions, ticket and refund storage,
 provider injection and restart. Add created_at from ticket_events revision 0
 to the REST projection. Avoid fabricated times. Serve only built static assets.
+
+## Customer chat correction
+- G2/G3. Reject the reported policy override and existing jailbreak phrases before model or command dispatch. Log masked blocks.
+- A7. Ask for the order ID on a general tracking question. Preserve ownership checks.

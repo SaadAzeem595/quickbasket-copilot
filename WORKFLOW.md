@@ -750,3 +750,6 @@ tests, typecheck, lint, build, offline retrieval and agent scoring and a
 focused integrated Chrome smoke. No live reruns. See [release evidence](docs/RELEASE.md)
 for scope, ancestry, independent checks and publication restrictions.
 Milestone 3 remains uncommitted pending approval.
+
+## 2026-12-26 Customer chat correction
+Owner requested implementation of proposed backend fixes after both prompts returned the help fallback. Use the release branch as base. Independent checks remain open.

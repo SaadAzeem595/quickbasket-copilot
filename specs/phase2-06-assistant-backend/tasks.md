@@ -74,3 +74,5 @@
 
 ## 6I
 - [x] Verify integrated customer journey, timestamp and backend regression.
+
+- [ ] Verify G2/G3 and A7 customer chat routing against both reported messages and run regression tests.
